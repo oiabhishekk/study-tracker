@@ -32,7 +32,36 @@ function parseCSV(text) {
 }
 
 // Convert state array back to CSV string
-function stateToCSV(lecturesList) {
+function stateToCSV(lecturesList, subject = currentSubject) {
+    if (subject === 'daily') {
+        const headers = [
+            "Date", "Month", "Day", "Phase", "Time", "Subject", "Task", "Completed", "Notes", "Weak Topic"
+        ];
+        const rows = lecturesList.map(l => {
+            const escape = (val) => {
+                if (val === null || val === undefined) return '';
+                let str = String(val);
+                if (str.includes(',') || str.includes('"') || str.includes('\n') || str.includes('\r')) {
+                    return `"${str.replace(/"/g, '""')}"`;
+                }
+                return str;
+            };
+            return [
+                escape(l.date),
+                escape(l.month),
+                l.day,
+                escape(l.phase),
+                escape(l.time),
+                escape(l.subject),
+                escape(l.task),
+                l.completed ? "True" : "False",
+                escape(l.notes),
+                l.weakTopic ? "True" : "False"
+            ].join(',');
+        });
+        return [headers.join(','), ...rows].join('\n');
+    }
+
     const headers = [
         "Lecture", "Phase", "Topic", "Class No", "Completed",
         "Notes making", "Revision 1", "Revision 2", "Questions Solved", "Weak Topic",
@@ -76,6 +105,12 @@ let currentFilterStatus = "All"; // "All", "Completed", "Pending", "Rev1", "Rev2
 let currentFilterTopic = "All";
 let searchQuery = "";
 let currentEditingIndex = null; // For the notes drawer
+
+// Daily Routine State
+let currentDailyDay = 2; // Default to Day 2 (matches 2026-09-02)
+let currentDailyDate = "2026-09-02";
+let currentDailyViewMode = "day"; // "day" (13 slots) or "all" (120 days)
+let dailyEventsBound = false;
 
 // Cloud Sync State
 let githubToken = localStorage.getItem('ssc_maths_github_token') || '';
@@ -148,6 +183,8 @@ function loadDefaults() {
         rawData = typeof defaultReasoningCsv !== 'undefined' ? defaultReasoningCsv : '';
     } else if (currentSubject === 'english') {
         rawData = typeof defaultEnglishCsv !== 'undefined' ? defaultEnglishCsv : '';
+    } else if (currentSubject === 'daily') {
+        rawData = typeof defaultDailyCsv !== 'undefined' ? defaultDailyCsv : '';
     }
 
     if (!rawData) {
@@ -158,6 +195,27 @@ function loadDefaults() {
     const parsed = parseCSV(rawData);
     if (parsed.length <= 1) {
         console.error("Parsed CSV is empty or invalid.");
+        return;
+    }
+
+    // Daily Routine parser
+    if (currentSubject === 'daily') {
+        lectures = parsed.slice(1)
+            .filter(row => row.length >= 7 && row[0].trim() !== "")
+            .map((row, idx) => ({
+                id: idx,
+                date: row[0].trim(),
+                month: row[1].trim(),
+                day: parseInt(row[2]) || 1,
+                phase: row[3].trim(),
+                time: row[4].trim(),
+                subject: row[5].trim(),
+                task: row[6].trim(),
+                completed: row[7] === 'True' || row[7] === 'true' || row[7] === '1',
+                notes: row[8] || "",
+                weakTopic: row[9] === 'True' || row[9] === 'true' || row[9] === '1'
+            }));
+        saveState();
         return;
     }
 
@@ -218,6 +276,17 @@ function switchSubject(subject) {
     } else if (subject === 'english') {
         if (descEl) descEl.textContent = "Grammar rules, vocabulary lists, and comprehensions";
         if (nextLabel) nextLabel.textContent = "Next Topic";
+    } else if (subject === 'daily') {
+        if (titleEl) titleEl.textContent = "Daily Routine & Habit Tracker";
+        if (descEl) descEl.textContent = "4-Month Master Study Schedule (120 Days) • Timed Slots • Focus & Discipline";
+        if (nextLabel) nextLabel.textContent = "Active / Next Slot";
+        document.title = "Daily Study Tracker";
+    }
+
+    // Daily Nav Panel toggle
+    const dailyNav = document.getElementById('daily-nav-panel');
+    if (dailyNav) {
+        dailyNav.style.display = (subject === 'daily') ? 'flex' : 'none';
     }
 
     // Reset filters
@@ -235,6 +304,9 @@ function switchSubject(subject) {
 
     // Re-initialize dynamic layout components
     loadState();
+    if (subject === 'daily') {
+        initDailyControls();
+    }
     populatePhaseTabs();
     populateTopicFilter();
     updateDashboard();
@@ -245,6 +317,25 @@ function switchSubject(subject) {
 function populatePhaseTabs() {
     const tabContainer = document.querySelector('.filter-tabs');
     if (!tabContainer) return;
+
+    if (currentSubject === 'daily') {
+        const phases = ["Foundation", "Syllabus Completion", "PYQs + Completion", "Revision + Mock Tests"];
+        let html = `<button class="tab-btn active" data-phase="All">All Phases</button>`;
+        phases.forEach((phase, idx) => {
+            html += `<button class="tab-btn" data-phase="${phase}">M${idx + 1}: ${phase}</button>`;
+        });
+        tabContainer.innerHTML = html;
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                e.currentTarget.classList.add('active');
+                currentFilterPhase = e.currentTarget.getAttribute('data-phase');
+                renderLectures();
+            });
+        });
+        return;
+    }
 
     const phases = [...new Set(lectures.map(l => l.phase))].filter(Boolean);
 
@@ -266,10 +357,24 @@ function populatePhaseTabs() {
     });
 }
 
-// Extract unique topics to fill select filter dropdown
+// Extract unique topics or subjects to fill select filter dropdown
 function populateTopicFilter() {
     const topicSelect = document.getElementById('topic-filter');
     if (!topicSelect) return;
+
+    if (currentSubject === 'daily') {
+        topicSelect.innerHTML = `
+            <option value="All">All Subjects</option>
+            <option value="Maths">📐 Maths</option>
+            <option value="English">🔤 English</option>
+            <option value="Reasoning">🧠 Reasoning</option>
+            <option value="GK/GS">🌎 GK/GS</option>
+            <option value="PYQ">🎯 PYQ / Mock Tests</option>
+            <option value="Revision">🔄 Revision</option>
+            <option value="Break">☕ Breaks</option>
+        `;
+        return;
+    }
 
     // Get unique topics sorted alphabetically
     const topics = [...new Set(lectures.map(l => l.topic))].filter(Boolean).sort();
@@ -287,6 +392,28 @@ function populateTopicFilter() {
 
 // Compute Statistics & Update Widgets
 function updateDashboard() {
+    if (currentSubject === 'daily') {
+        updateDailyDashboard();
+        return;
+    }
+
+    // Restore standard headers/labels if previously on daily
+    const totalLabel = document.querySelector('#total-stats-value')?.parentElement?.querySelector('.stat-label');
+    if (totalLabel) totalLabel.textContent = "Total Completion";
+
+    const qLabel = document.getElementById('questions-stats-value')?.parentElement?.querySelector('.stat-label');
+    if (qLabel) qLabel.textContent = "Questions Solved";
+
+    const wLabel = document.getElementById('weak-stats-value')?.parentElement?.querySelector('.stat-label');
+    if (wLabel) wLabel.textContent = "Weak Topics";
+
+    const revHeaders = document.querySelectorAll('.revision-progress-header');
+    if (revHeaders.length >= 3) {
+        revHeaders[0].querySelector('span').textContent = "Notes Made";
+        revHeaders[1].querySelector('span').textContent = "Revision 1";
+        revHeaders[2].querySelector('span').textContent = "Revision 2";
+    }
+
     const total = lectures.length;
     const completed = lectures.filter(l => l.completed).length;
     const progressPercent = total > 0 ? Math.round((completed / total) * 100) : 0;
@@ -373,6 +500,113 @@ function updateDashboard() {
     updatePhaseStats();
 }
 
+// Dedicated Dashboard stats for Daily Routine mode
+function updateDailyDashboard() {
+    const todaySlots = lectures.filter(l => l.date === currentDailyDate);
+    const todayTotal = todaySlots.length || 13;
+    const todayDone = todaySlots.filter(l => l.completed).length;
+    const todayPercent = Math.round((todayDone / todayTotal) * 100);
+
+    const studySlots = todaySlots.filter(l => l.subject !== 'Break');
+    const studyDone = studySlots.filter(l => l.completed).length;
+    const studyPercent = studySlots.length > 0 ? Math.round((studyDone / studySlots.length) * 100) : 0;
+
+    const breakSlots = todaySlots.filter(l => l.subject === 'Break');
+    const breakDone = breakSlots.filter(l => l.completed).length;
+    const breakPercent = breakSlots.length > 0 ? Math.round((breakDone / breakSlots.length) * 100) : 0;
+
+    // 120-Day overall completion
+    const allCompleted = lectures.filter(l => l.completed).length;
+    const allTotal = lectures.length || 1560;
+    const overallPercent = Math.round((allCompleted / allTotal) * 100);
+
+    // Card 1: Today's progress ring
+    const totalLabel = document.querySelector('#total-stats-value')?.parentElement?.querySelector('.stat-label');
+    if (totalLabel) totalLabel.textContent = currentDailyViewMode === 'day' ? "Today's Target" : "120-Day Plan";
+
+    const displayDone = currentDailyViewMode === 'day' ? todayDone : allCompleted;
+    const displayTotal = currentDailyViewMode === 'day' ? todayTotal : allTotal;
+    const displayPercent = currentDailyViewMode === 'day' ? todayPercent : overallPercent;
+
+    document.getElementById('total-stats-value').textContent = `${displayDone}/${displayTotal}`;
+    document.getElementById('progress-percent-text').textContent = `${displayPercent}%`;
+
+    const circle = document.getElementById('progress-ring-circle');
+    if (circle) {
+        const radius = circle.r.baseVal.value;
+        const circumference = 2 * Math.PI * radius;
+        circle.style.strokeDasharray = `${circumference} ${circumference}`;
+        const offset = circumference - (displayPercent / 100) * circumference;
+        circle.style.strokeDashoffset = offset;
+    }
+
+    // Card 2: Study Tasks / Breaks / Overall
+    const revHeaders = document.querySelectorAll('.revision-progress-header');
+    if (revHeaders.length >= 3) {
+        revHeaders[0].querySelector('span').textContent = "Study Slots";
+        revHeaders[1].querySelector('span').textContent = "Breaks Taken";
+        revHeaders[2].querySelector('span').textContent = "120-Day Plan";
+    }
+
+    document.getElementById('notes-stats-label').textContent = `${studyDone}/${studySlots.length}`;
+    document.getElementById('notes-progress-fill').style.width = `${studyPercent}%`;
+
+    document.getElementById('rev1-stats-label').textContent = `${breakDone}/${breakSlots.length}`;
+    document.getElementById('rev1-progress-fill').style.width = `${breakPercent}%`;
+
+    document.getElementById('rev2-stats-label').textContent = `${allCompleted}/${allTotal}`;
+    document.getElementById('rev2-progress-fill').style.width = `${overallPercent}%`;
+
+    // Card 3: Study Focus Time & Weak / Priority Slots
+    const qLabel = document.getElementById('questions-stats-value')?.parentElement?.querySelector('.stat-label');
+    if (qLabel) qLabel.textContent = "Study Time Today";
+    document.getElementById('questions-stats-value').textContent = "8.5h";
+
+    const wLabel = document.getElementById('weak-stats-value')?.parentElement?.querySelector('.stat-label');
+    if (wLabel) wLabel.textContent = "Priority Slots";
+    const weakCount = todaySlots.filter(l => l.weakTopic).length;
+    document.getElementById('weak-stats-value').textContent = weakCount;
+
+    // Streak calculation
+    const streak = calculateStreak();
+    document.getElementById('streak-value').textContent = streak;
+
+    // Card 4: Next Slot for current day
+    const nextSlot = todaySlots.find(l => !l.completed);
+    const nextContainer = document.getElementById('next-up-container');
+    if (nextSlot) {
+        nextContainer.innerHTML = `
+            <div class="next-up-action">
+                <div class="stat-content">
+                    <span class="next-title">${nextSlot.time} • ${nextSlot.subject}</span>
+                    <span class="next-topic">${nextSlot.task} (Day ${nextSlot.day})</span>
+                </div>
+                <button class="btn btn-primary btn-icon" id="quick-complete-next" data-id="${nextSlot.id}" title="Mark Slot Done">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                </button>
+            </div>
+        `;
+        document.getElementById('quick-complete-next').addEventListener('click', (e) => {
+            const id = parseInt(e.currentTarget.getAttribute('data-id'));
+            toggleDailyComplete(id, true);
+        });
+    } else {
+        nextContainer.innerHTML = `
+            <div class="next-up-action">
+                <div class="stat-content">
+                    <span class="next-title" style="color: var(--success)">🎉 Day ${currentDailyDay} Done!</span>
+                    <span class="next-topic">All ${todayTotal} slots completed today</span>
+                </div>
+            </div>
+        `;
+    }
+
+    // Update Phase Breakdown Grid
+    updatePhaseStats();
+}
+
 // Generate phase progress bars dynamically based on active subject phase groupings
 function updatePhaseStats() {
     const container = document.getElementById('phase-cards-container');
@@ -423,10 +657,18 @@ function updatePhaseStats() {
 
 // Calculate study streak based on completion dates
 function calculateStreak() {
-    const dates = lectures
-        .map(l => l.dateCompleted)
-        .filter(d => d && /^\d{4}-\d{2}-\d{2}$/.test(d)) // Validate YYYY-MM-DD
-        .sort();
+    let dates = [];
+    if (currentSubject === 'daily') {
+        dates = lectures
+            .filter(l => l.completed && l.date)
+            .map(l => l.date)
+            .sort();
+    } else {
+        dates = lectures
+            .map(l => l.dateCompleted)
+            .filter(d => d && /^\d{4}-\d{2}-\d{2}$/.test(d))
+            .sort();
+    }
 
     if (dates.length === 0) return 0;
 
@@ -469,8 +711,46 @@ function calculateStreak() {
     return streak;
 }
 
+// Render table headers dynamically based on current subject
+function renderTableHeaders() {
+    const row = document.getElementById('table-head-row');
+    if (!row) return;
+
+    if (currentSubject === 'daily') {
+        row.innerHTML = `
+            <th style="width: 100px;">Date & Day</th>
+            <th style="width: 135px;">Time Slot</th>
+            <th style="width: 125px;">Subject</th>
+            <th>Planned Activity / Task</th>
+            <th style="width: 160px;">Phase</th>
+            <th style="width: 80px;">Done</th>
+            <th style="width: 80px;">Priority</th>
+            <th style="width: 100px;">Notes</th>
+        `;
+    } else {
+        row.innerHTML = `
+            <th style="width: 80px;">Class</th>
+            <th>Lecture Details</th>
+            <th style="width: 180px;">Topic</th>
+            <th style="width: 80px;">Complete</th>
+            <th style="width: 100px;">Notes Made</th>
+            <th style="width: 100px;">Revisions</th>
+            <th style="width: 130px;">Qns Solved</th>
+            <th style="width: 70px;">Weak</th>
+            <th style="width: 140px;">Completion & Notes</th>
+        `;
+    }
+}
+
 // Render filtered lectures table
 function renderLectures() {
+    renderTableHeaders();
+
+    if (currentSubject === 'daily') {
+        renderDailyScheduleTable();
+        return;
+    }
+
     const tbody = document.getElementById('lectures-list');
     if (!tbody) return;
 
@@ -759,11 +1039,17 @@ window.openNotesDrawer = function (id) {
 
     currentEditingIndex = id;
 
-    document.getElementById('drawer-lecture-title').textContent = lecture.lecture;
-    document.getElementById('drawer-phase-topic').textContent = `${lecture.phase} • ${lecture.topic}`;
-
-    document.getElementById('drawer-date').value = lecture.dateCompleted || '';
-    document.getElementById('drawer-notes').value = lecture.notes || '';
+    if (currentSubject === 'daily') {
+        document.getElementById('drawer-lecture-title').textContent = `${lecture.time} • ${lecture.subject}`;
+        document.getElementById('drawer-phase-topic').textContent = `${lecture.task} (Day ${lecture.day} • ${lecture.phase})`;
+        document.getElementById('drawer-date').value = lecture.date || '';
+        document.getElementById('drawer-notes').value = lecture.notes || '';
+    } else {
+        document.getElementById('drawer-lecture-title').textContent = lecture.lecture;
+        document.getElementById('drawer-phase-topic').textContent = `${lecture.phase} • ${lecture.topic}`;
+        document.getElementById('drawer-date').value = lecture.dateCompleted || '';
+        document.getElementById('drawer-notes').value = lecture.notes || '';
+    }
 
     document.getElementById('drawer-backdrop').classList.add('active');
     document.getElementById('drawer').classList.add('active');
@@ -786,11 +1072,15 @@ function saveNotes() {
     const dateVal = document.getElementById('drawer-date').value;
     const notesVal = document.getElementById('drawer-notes').value;
 
-    lecture.dateCompleted = dateVal;
-    lecture.notes = notesVal;
-
-    if (dateVal && !lecture.completed) {
-        lecture.completed = true;
+    if (currentSubject === 'daily') {
+        if (dateVal) lecture.date = dateVal;
+        lecture.notes = notesVal;
+    } else {
+        lecture.dateCompleted = dateVal;
+        lecture.notes = notesVal;
+        if (dateVal && !lecture.completed) {
+            lecture.completed = true;
+        }
     }
 
     saveState();
@@ -837,6 +1127,349 @@ function updateThemeIcon(theme) {
 }
 
 // Bind all events
+
+// Helper to get Subject Tag HTML
+function getSubjectTag(subj) {
+    if (subj === 'Maths') return '<span class="subj-tag subj-tag-maths">📐 Maths</span>';
+    if (subj === 'English') return '<span class="subj-tag subj-tag-english">🔤 English</span>';
+    if (subj === 'Reasoning') return '<span class="subj-tag subj-tag-reasoning">🧠 Reasoning</span>';
+    if (subj === 'GK/GS') return '<span class="subj-tag subj-tag-gk">🌎 GK/GS</span>';
+    if (subj === 'PYQ') return '<span class="subj-tag subj-tag-pyq">🎯 PYQ Practice</span>';
+    if (subj === 'Revision') return '<span class="subj-tag subj-tag-revision">🔄 Revision</span>';
+    if (subj === 'Break') return '<span class="subj-tag subj-tag-break">☕ Break</span>';
+    return `<span class="subj-tag">${subj}</span>`;
+}
+
+// Helper to get Phase Class
+function getPhaseBadgeClass(phase) {
+    if (phase.includes('Foundation')) return 'foundation';
+    if (phase.includes('Syllabus')) return 'arithmetic';
+    if (phase.includes('PYQ')) return 'advanced';
+    return 'foundation';
+}
+
+// Render Daily Schedule Table
+function renderDailyScheduleTable() {
+    const tbody = document.getElementById('lectures-list');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+
+    const query = searchQuery.toLowerCase().trim();
+
+    const filtered = lectures.filter(l => {
+        // Day view vs All view
+        if (currentDailyViewMode === 'day' && l.day !== currentDailyDay) {
+            return false;
+        }
+
+        // Search query
+        if (query !== "") {
+            const matches = (l.task && l.task.toLowerCase().includes(query)) ||
+                (l.subject && l.subject.toLowerCase().includes(query)) ||
+                (l.time && l.time.toLowerCase().includes(query)) ||
+                (l.phase && l.phase.toLowerCase().includes(query)) ||
+                (l.notes && l.notes.toLowerCase().includes(query));
+            if (!matches) return false;
+        }
+
+        // Phase Filter
+        if (currentFilterPhase !== "All" && l.phase !== currentFilterPhase) {
+            return false;
+        }
+
+        // Subject / Topic Filter
+        if (currentFilterTopic !== "All" && l.subject !== currentFilterTopic) {
+            return false;
+        }
+
+        // Status Filter
+        if (currentFilterStatus === "Completed" && !l.completed) return false;
+        if (currentFilterStatus === "Pending" && l.completed) return false;
+        if (currentFilterStatus === "NotesPending" && l.subject === "Break") return false; // Study only
+        if (currentFilterStatus === "Rev1" && l.subject !== "Break") return false; // Breaks only
+        if (currentFilterStatus === "Weak" && !l.weakTopic) return false;
+
+        return true;
+    });
+
+    if (filtered.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="8">
+                    <div class="empty-state">
+                        No routine slots match the active filters or search criteria.
+                    </div>
+                </td>
+            </tr>
+        `;
+        document.getElementById('showing-count').textContent = 'Showing 0 slots';
+        return;
+    }
+
+    if (currentDailyViewMode === 'day') {
+        document.getElementById('showing-count').textContent = `Showing ${filtered.length} slots for Day ${currentDailyDay} (${currentDailyDate})`;
+    } else {
+        document.getElementById('showing-count').textContent = `Showing ${filtered.length} of ${lectures.length} total schedule slots`;
+    }
+
+    const fragment = document.createDocumentFragment();
+
+    filtered.forEach(l => {
+        const tr = document.createElement('tr');
+        tr.id = `row-${l.id}`;
+        if (l.completed) tr.classList.add('completed-row');
+        if (l.subject === 'Break') tr.classList.add('daily-break-row');
+
+        // 1. Day & Date
+        const dayCell = document.createElement('td');
+        dayCell.innerHTML = `
+            <div style="font-weight: 700; color: var(--text-primary);">Day ${l.day}</div>
+            <span class="date-badge">${formatDate(l.date)}</span>
+        `;
+        tr.appendChild(dayCell);
+
+        // 2. Time Slot
+        const timeCell = document.createElement('td');
+        timeCell.innerHTML = `<span class="time-chip">⏱️ ${l.time}</span>`;
+        tr.appendChild(timeCell);
+
+        // 3. Subject Tag
+        const subjCell = document.createElement('td');
+        subjCell.innerHTML = getSubjectTag(l.subject);
+        tr.appendChild(subjCell);
+
+        // 4. Planned Task
+        const taskCell = document.createElement('td');
+        taskCell.innerHTML = `
+            <div class="daily-task-cell">
+                <span class="daily-task-title">${l.task}</span>
+            </div>
+        `;
+        tr.appendChild(taskCell);
+
+        // 5. Phase
+        const phaseCell = document.createElement('td');
+        phaseCell.innerHTML = `<span class="phase-badge ${getPhaseBadgeClass(l.phase)}" style="font-size: 0.68rem; padding: 2px 7px;">${l.phase}</span>`;
+        tr.appendChild(phaseCell);
+
+        // 6. Complete Checkbox
+        const doneCell = document.createElement('td');
+        doneCell.innerHTML = `
+            <label class="toggle-switch">
+                <input type="checkbox" ${l.completed ? 'checked' : ''} onchange="toggleDailyComplete(${l.id}, this.checked)">
+                <span class="toggle-slider"></span>
+            </label>
+        `;
+        tr.appendChild(doneCell);
+
+        // 7. Weak / Priority Star
+        const weakCell = document.createElement('td');
+        weakCell.innerHTML = `
+            <button class="weak-toggle ${l.weakTopic ? 'active' : ''}" onclick="toggleDailyWeak(${l.id})" title="Toggle Priority / Tough Slot">
+                ${l.weakTopic ? '★' : '☆'}
+            </button>
+        `;
+        tr.appendChild(weakCell);
+
+        // 8. Notes
+        const notesCell = document.createElement('td');
+        const notesClass = l.notes ? 'has-notes' : '';
+        const notesTitle = l.notes ? 'Edit Slot Notes (Has content)' : 'Add Slot Notes';
+        notesCell.innerHTML = `
+            <button class="notes-btn ${notesClass}" onclick="openNotesDrawer(${l.id})" title="${notesTitle}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                </svg>
+            </button>
+        `;
+        tr.appendChild(notesCell);
+
+        fragment.appendChild(tr);
+    });
+
+    tbody.appendChild(fragment);
+}
+
+// Toggle Complete for Daily Routine
+function toggleDailyComplete(id, completed) {
+    const item = lectures.find(l => l.id === id);
+    if (!item) return;
+    item.completed = completed;
+    saveState();
+    updateDashboard();
+    renderLectures();
+}
+
+// Toggle Weak / Priority for Daily Routine
+function toggleDailyWeak(id) {
+    const item = lectures.find(l => l.id === id);
+    if (!item) return;
+    item.weakTopic = !item.weakTopic;
+    saveState();
+    updateDashboard();
+    renderLectures();
+}
+
+// Initialize Daily Controls (Dropdown & Date picker)
+function initDailyControls() {
+    const select = document.getElementById('daily-day-select');
+    const dateInput = document.getElementById('daily-date-picker');
+    const dayBadge = document.getElementById('daily-day-badge');
+    const phaseBadge = document.getElementById('daily-phase-badge');
+
+    // Auto-detect matching today's date if within 2026-09-01 to 2026-12-29
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    const todayStr = `${y}-${m}-${d}`;
+
+    const matchToday = lectures.find(l => l.date === todayStr);
+    if (matchToday) {
+        currentDailyDay = matchToday.day;
+        currentDailyDate = matchToday.date;
+    }
+
+    if (select) {
+        select.innerHTML = '';
+        // 120 unique days
+        for (let dayNum = 1; dayNum <= 120; dayNum++) {
+            const firstSlot = lectures.find(l => l.day === dayNum);
+            if (firstSlot) {
+                const opt = document.createElement('option');
+                opt.value = dayNum;
+                opt.textContent = `Day ${dayNum} • ${formatDate(firstSlot.date)} (${firstSlot.phase})`;
+                if (dayNum === currentDailyDay) opt.selected = true;
+                select.appendChild(opt);
+            }
+        }
+    }
+
+    updateDailyNavDisplay();
+
+    if (!dailyEventsBound) {
+        setupDailyEventListeners();
+        dailyEventsBound = true;
+    }
+}
+
+// Update Daily Nav Display
+function updateDailyNavDisplay() {
+    const dayBadge = document.getElementById('daily-day-badge');
+    const dateInput = document.getElementById('daily-date-picker');
+    const phaseBadge = document.getElementById('daily-phase-badge');
+    const select = document.getElementById('daily-day-select');
+
+    const firstSlot = lectures.find(l => l.day === currentDailyDay);
+    if (firstSlot) {
+        currentDailyDate = firstSlot.date;
+        if (dayBadge) dayBadge.textContent = `Day ${currentDailyDay}`;
+        if (dateInput) dateInput.value = currentDailyDate;
+        if (phaseBadge) {
+            phaseBadge.textContent = firstSlot.phase;
+            phaseBadge.className = `phase-badge ${getPhaseBadgeClass(firstSlot.phase)}`;
+        }
+        if (select) select.value = currentDailyDay;
+    }
+}
+
+// Set Active Day in Daily Routine
+function setDailyDay(dayNum) {
+    if (dayNum < 1) dayNum = 1;
+    if (dayNum > 120) dayNum = 120;
+    currentDailyDay = dayNum;
+
+    updateDailyNavDisplay();
+    updateDashboard();
+    renderLectures();
+}
+
+// Setup Daily Navigator Event Listeners
+function setupDailyEventListeners() {
+    const prevBtn = document.getElementById('btn-prev-day');
+    if (prevBtn) {
+        prevBtn.addEventListener('click', () => setDailyDay(currentDailyDay - 1));
+    }
+
+    const nextBtn = document.getElementById('btn-next-day');
+    if (nextBtn) {
+        nextBtn.addEventListener('click', () => setDailyDay(currentDailyDay + 1));
+    }
+
+    const todayBtn = document.getElementById('btn-today');
+    if (todayBtn) {
+        todayBtn.addEventListener('click', () => {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            const todayStr = `${y}-${m}-${d}`;
+
+            const match = lectures.find(l => l.date === todayStr);
+            if (match) {
+                setDailyDay(match.day);
+                showToast(`Jumped to Today (Day ${match.day})!`);
+            } else {
+                setDailyDay(2); // Default to Day 2
+                showToast("Jumped to Day 2 (02 Sep 2026)");
+            }
+        });
+    }
+
+    const select = document.getElementById('daily-day-select');
+    if (select) {
+        select.addEventListener('change', (e) => {
+            setDailyDay(parseInt(e.target.value) || 1);
+        });
+    }
+
+    const datePicker = document.getElementById('daily-date-picker');
+    if (datePicker) {
+        datePicker.addEventListener('change', (e) => {
+            const val = e.target.value;
+            const match = lectures.find(l => l.date === val);
+            if (match) {
+                setDailyDay(match.day);
+            }
+        });
+    }
+
+    const viewDayBtn = document.getElementById('btn-view-day');
+    const viewAllBtn = document.getElementById('btn-view-all');
+    if (viewDayBtn && viewAllBtn) {
+        viewDayBtn.addEventListener('click', () => {
+            currentDailyViewMode = 'day';
+            viewDayBtn.classList.add('active');
+            viewAllBtn.classList.remove('active');
+            updateDashboard();
+            renderLectures();
+        });
+
+        viewAllBtn.addEventListener('click', () => {
+            currentDailyViewMode = 'all';
+            viewAllBtn.classList.add('active');
+            viewDayBtn.classList.remove('active');
+            updateDashboard();
+            renderLectures();
+        });
+    }
+
+    const markDayDoneBtn = document.getElementById('btn-mark-day-done');
+    if (markDayDoneBtn) {
+        markDayDoneBtn.addEventListener('click', () => {
+            const daySlots = lectures.filter(l => l.day === currentDailyDay);
+            const allDone = daySlots.every(l => l.completed);
+            const newStatus = !allDone;
+            daySlots.forEach(l => l.completed = newStatus);
+            saveState();
+            updateDashboard();
+            renderLectures();
+            showToast(newStatus ? `Day ${currentDailyDay} marked fully complete! 🎉` : `Day ${currentDailyDay} slots reset to pending.`);
+        });
+    }
+}
+
 function setupEventListeners() {
     // Subject Tabs Navigation
     document.querySelectorAll('.subj-btn').forEach(btn => {
@@ -921,6 +1554,49 @@ function setupEventListeners() {
                 }
 
                 const headers = parsed[0].map(h => h.trim().toLowerCase());
+
+                if (currentSubject === 'daily') {
+                    if (!headers.includes("date") || !headers.includes("task") || !headers.includes("time")) {
+                        showToast("Invalid Daily CSV structure! Required columns: Date, Time, Subject, Task...", "warning");
+                        return;
+                    }
+
+                    const dateIdx = headers.indexOf("date");
+                    const monthIdx = headers.indexOf("month");
+                    const dayIdx = headers.indexOf("day");
+                    const phaseIdx = headers.indexOf("phase");
+                    const timeIdx = headers.indexOf("time");
+                    const subjectIdx = headers.indexOf("subject");
+                    const taskIdx = headers.indexOf("task");
+                    const completedIdx = headers.indexOf("completed");
+                    const notesIdx = headers.indexOf("notes");
+                    const weakIdx = headers.indexOf("weak topic");
+
+                    lectures = parsed.slice(1)
+                        .filter(row => row.length >= 7 && row[dateIdx] && row[dateIdx].trim() !== "")
+                        .map((row, idx) => ({
+                            id: idx,
+                            date: row[dateIdx].trim(),
+                            month: monthIdx !== -1 ? row[monthIdx].trim() : "Month 1",
+                            day: dayIdx !== -1 ? parseInt(row[dayIdx]) || 1 : 1,
+                            phase: phaseIdx !== -1 ? row[phaseIdx].trim() : "Foundation",
+                            time: timeIdx !== -1 ? row[timeIdx].trim() : "",
+                            subject: subjectIdx !== -1 ? row[subjectIdx].trim() : "General",
+                            task: taskIdx !== -1 ? row[taskIdx].trim() : "",
+                            completed: completedIdx !== -1 ? (row[completedIdx] === 'True' || row[completedIdx] === 'true' || row[completedIdx] === '1') : false,
+                            notes: notesIdx !== -1 ? row[notesIdx] : "",
+                            weakTopic: weakIdx !== -1 ? (row[weakIdx] === 'True' || row[weakIdx] === 'true' || row[weakIdx] === '1') : false
+                        }));
+
+                    saveState();
+                    populatePhaseTabs();
+                    populateTopicFilter();
+                    updateDashboard();
+                    renderLectures();
+                    showToast("Daily Routine CSV imported successfully!");
+                    return;
+                }
+
                 if (!headers.includes("lecture") || !headers.includes("phase") || !headers.includes("topic")) {
                     showToast("Invalid CSV structure. Missing columns!", "warning");
                     return;
@@ -1126,6 +1802,7 @@ async function createCloudGist() {
             else if (subject === 'gk') rawData = typeof defaultGkCsv !== 'undefined' ? defaultGkCsv : '';
             else if (subject === 'reasoning') rawData = typeof defaultReasoningCsv !== 'undefined' ? defaultReasoningCsv : '';
             else if (subject === 'english') rawData = typeof defaultEnglishCsv !== 'undefined' ? defaultEnglishCsv : '';
+            else if (subject === 'daily') rawData = typeof defaultDailyCsv !== 'undefined' ? defaultDailyCsv : '';
 
             const parsed = parseCSV(rawData);
             const dummy = parsed.slice(1).map((row, idx) => ({
@@ -1143,7 +1820,8 @@ async function createCloudGist() {
                 "SSC_Maths_Notion_Import.csv": { "content": getSubjectCSV('maths') },
                 "SSC_GK_Notion_Import.csv": { "content": getSubjectCSV('gk') },
                 "SSC_Reasoning_Notion_Import.csv": { "content": getSubjectCSV('reasoning') },
-                "SSC_English_Notion_Import.csv": { "content": getSubjectCSV('english') }
+                "SSC_English_Notion_Import.csv": { "content": getSubjectCSV('english') },
+                "SSC_Daily_Schedule_Notion_Import.csv": { "content": getSubjectCSV('daily') }
             }
         };
 
@@ -1230,6 +1908,42 @@ async function pullFromCloud() {
             if (parsed.length <= 1) return;
 
             const headers = parsed[0].map(h => h.trim().toLowerCase());
+
+            if (subject === 'daily') {
+                const dateIdx = headers.indexOf("date");
+                const monthIdx = headers.indexOf("month");
+                const dayIdx = headers.indexOf("day");
+                const phaseIdx = headers.indexOf("phase");
+                const timeIdx = headers.indexOf("time");
+                const subjectIdx = headers.indexOf("subject");
+                const taskIdx = headers.indexOf("task");
+                const completedIdx = headers.indexOf("completed");
+                const notesIdx = headers.indexOf("notes");
+                const weakIdx = headers.indexOf("weak topic");
+
+                const parsedDaily = parsed.slice(1)
+                    .filter(row => row.length >= 7 && row[dateIdx] && row[dateIdx].trim() !== "")
+                    .map((row, idx) => ({
+                        id: idx,
+                        date: row[dateIdx].trim(),
+                        month: monthIdx !== -1 ? row[monthIdx].trim() : "Month 1",
+                        day: dayIdx !== -1 ? parseInt(row[dayIdx]) || 1 : 1,
+                        phase: phaseIdx !== -1 ? row[phaseIdx].trim() : "Foundation",
+                        time: timeIdx !== -1 ? row[timeIdx].trim() : "",
+                        subject: subjectIdx !== -1 ? row[subjectIdx].trim() : "General",
+                        task: taskIdx !== -1 ? row[taskIdx].trim() : "",
+                        completed: completedIdx !== -1 ? (row[completedIdx] === 'True' || row[completedIdx] === 'true' || row[completedIdx] === '1') : false,
+                        notes: notesIdx !== -1 ? row[notesIdx] : "",
+                        weakTopic: weakIdx !== -1 ? (row[weakIdx] === 'True' || row[weakIdx] === 'true' || row[weakIdx] === '1') : false
+                    }));
+
+                localStorage.setItem(`ssc_daily_progress`, JSON.stringify(parsedDaily));
+                if (currentSubject === 'daily') {
+                    lectures = parsedDaily;
+                }
+                return;
+            }
+
             const lectureIdx = headers.indexOf("lecture");
             const phaseIdx = headers.indexOf("phase");
             const topicIdx = headers.indexOf("topic");
@@ -1273,6 +1987,7 @@ async function pullFromCloud() {
         pullSubject('gk', 'SSC_GK_Notion_Import.csv');
         pullSubject('reasoning', 'SSC_Reasoning_Notion_Import.csv');
         pullSubject('english', 'SSC_English_Notion_Import.csv');
+        pullSubject('daily', 'SSC_Daily_Schedule_Notion_Import.csv');
 
         populatePhaseTabs();
         populateTopicFilter();
@@ -1323,7 +2038,8 @@ async function pushToCloud(isAuto = false) {
                 "SSC_Maths_Notion_Import.csv": { "content": getSubjectCSV('maths') },
                 "SSC_GK_Notion_Import.csv": { "content": getSubjectCSV('gk') },
                 "SSC_Reasoning_Notion_Import.csv": { "content": getSubjectCSV('reasoning') },
-                "SSC_English_Notion_Import.csv": { "content": getSubjectCSV('english') }
+                "SSC_English_Notion_Import.csv": { "content": getSubjectCSV('english') },
+                "SSC_Daily_Schedule_Notion_Import.csv": { "content": getSubjectCSV('daily') }
             }
         };
 

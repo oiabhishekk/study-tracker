@@ -1386,6 +1386,209 @@ tr.completed-row td {
     --primary-glow: rgba(236, 72, 153, 0.35);
 }
 
+[data-subject="daily"] {
+    --primary: #10b981;
+    --primary-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    --primary-glow: rgba(16, 185, 129, 0.35);
+}
+
+/* Daily Routine Navigator & Controls */
+.daily-nav-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px 20px;
+    margin-bottom: 24px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    box-shadow: var(--shadow-sm);
+    animation: fadeIn 0.3s ease;
+}
+
+.daily-nav-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.daily-date-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    padding: 4px 10px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--card-border);
+}
+
+.daily-day-badge {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--primary);
+    background: rgba(16, 185, 129, 0.12);
+    padding: 3px 8px;
+    border-radius: var(--radius-sm);
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+.daily-date-input {
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    font-size: 0.88rem;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+}
+
+.daily-date-input::-webkit-calendar-picker-indicator {
+    filter: invert(0.8);
+    cursor: pointer;
+}
+
+[data-theme="light"] .daily-date-input::-webkit-calendar-picker-indicator {
+    filter: invert(0.2);
+}
+
+.daily-nav-center {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.view-toggle-group {
+    display: flex;
+    background: rgba(255, 255, 255, 0.04);
+    padding: 3px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--card-border);
+    gap: 4px;
+}
+
+.view-toggle-group .btn {
+    padding: 6px 12px;
+    font-size: 0.78rem;
+    border-radius: var(--radius-sm);
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+}
+
+.view-toggle-group .btn.active {
+    background: var(--primary-gradient);
+    color: #fff;
+    box-shadow: var(--shadow-sm);
+}
+
+.daily-nav-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Time Chip */
+.time-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'SF Mono', 'Roboto Mono', Menlo, Consolas, monospace;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.05);
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--card-border);
+    white-space: nowrap;
+}
+
+/* Daily Subject Tags */
+.subj-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 9999px;
+    white-space: nowrap;
+    letter-spacing: 0.3px;
+}
+
+.subj-tag-maths {
+    background: rgba(99, 102, 241, 0.12);
+    color: #818cf8;
+    border: 1px solid rgba(99, 102, 241, 0.25);
+}
+
+.subj-tag-english {
+    background: rgba(236, 72, 153, 0.12);
+    color: #f472b6;
+    border: 1px solid rgba(236, 72, 153, 0.25);
+}
+
+.subj-tag-reasoning {
+    background: rgba(168, 85, 247, 0.12);
+    color: #c084fc;
+    border: 1px solid rgba(168, 85, 247, 0.25);
+}
+
+.subj-tag-gk {
+    background: rgba(14, 165, 233, 0.12);
+    color: #38bdf8;
+    border: 1px solid rgba(14, 165, 233, 0.25);
+}
+
+.subj-tag-pyq {
+    background: rgba(245, 158, 11, 0.12);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.25);
+}
+
+.subj-tag-revision {
+    background: rgba(16, 185, 129, 0.12);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.subj-tag-break {
+    background: rgba(148, 163, 184, 0.12);
+    color: #94a3b8;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+/* Break row styling */
+tr.daily-break-row {
+    background: rgba(255, 255, 255, 0.012);
+    opacity: 0.85;
+}
+
+tr.daily-break-row:hover {
+    background: rgba(255, 255, 255, 0.03);
+    opacity: 1;
+}
+
+.daily-task-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.daily-task-title {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.daily-task-desc {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+}
+
 /* Search Bar & Dropdown alignment group */
 .search-filter-group {
     display: flex;

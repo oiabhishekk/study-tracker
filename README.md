@@ -88,4 +88,5 @@ Replace the `[PASTE YOUR SYLLABUS / TOPIC LIST HERE]` placeholder in the prompt 
    - Perform your **Revision 1 (R1)** and **Revision 2 (R2)** spaced reviews, and toggle them accordingly.
 2. **Review your Weak Areas**: Click the **Weak Topics** filter pill to instantly focus on lectures you marked with a star (★).
 3. **Track Questions Solved**: Use the `+` / `-` buttons to log practice questions. The total is tallied automatically on your dashboard.
-4. **Link to the Cloud**: Click **Cloud Sync** to connect your GitHub account using a Personal Access Token. This backs up all your progress across GK, English, Maths, and Reasoning to a private GitHub Gist, allowing you to sync progress across devices!
+4. **Use the Daily Schedule Tracker (📅)**: Switch to the Daily Schedule tab to follow a structured 4-month (120-day) timetable covering Foundation, Syllabus Completion, PYQs, and Revision/Mocks with timed study slots and breaks.
+5. **Link to the Cloud**: Click **Cloud Sync** to connect your GitHub account using a Personal Access Token. This backs up all your progress across GK, English, Maths, Reasoning, and the Daily Schedule to a private GitHub Gist, allowing you to sync progress across all devices!
