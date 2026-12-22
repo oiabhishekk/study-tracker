@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="referrer" content="no-referrer">
     <title>Reasoning Spl 45 — Study Hub</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3509,10 +3510,12 @@
             showStageOverlay('player-loading');
 
             if (window.Hls && Hls.isSupported() && item.url.includes('.m3u8')) {
+                let netRetries = 0;
                 hls = new Hls({ maxBufferLength: 30, startPosition: shouldResume ? p.currentTime : -1 });
                 hls.loadSource(item.url);
                 hls.attachMedia(player);
                 hls.on(Hls.Events.MANIFEST_PARSED, (ev, data) => {
+                    netRetries = 0;
                     hideStageOverlay('player-loading');
                     if (data.levels && data.levels.length > 1) setupQualitySelect(data.levels);
                     applyAudioSpeedPrefs();
@@ -3528,13 +3531,15 @@
                 });
                 hls.on(Hls.Events.ERROR, (ev, data) => {
                     if (data.fatal) {
-                        if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+                        if (data.type === Hls.ErrorTypes.NETWORK_ERROR && data.details !== 'manifestLoadError' && netRetries < 1) {
+                            netRetries++;
                             hls.startLoad();
                         } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
                             hls.recoverMediaError();
                         } else {
                             hideStageOverlay('player-loading');
-                            showPlayerError('Stream playback error occurred. Try retrying.');
+                            showPlayerError('Stream playback error occurred. Try retrying or opening the link directly.');
+                            if (hls) { hls.destroy(); hls = null; }
                         }
                     }
                 });
