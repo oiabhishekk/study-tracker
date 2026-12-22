@@ -1,414 +1,1429 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
-
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Study Tracker</title>
-    <meta name="application-name" content="Study Tracker">
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="alternate icon" type="image/png" href="favicon.png">
-    <link rel="stylesheet" href="style.css?v=3">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Study Hub — Daily Progress Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0b1020;
+            --bg-elev: #121a2e;
+            --surface: #151f36;
+            --surface-2: #1c2845;
+            --surface-glass: rgba(11, 16, 32, 0.8);
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+            --border: rgba(148, 163, 184, 0.14);
+            --border-strong: rgba(148, 163, 184, 0.28);
+            --primary: #6366f1;
+            --primary-2: #a855f7;
+            --maths-1: #2563eb;
+            --maths-2: #06b6d4;
+            --primary-soft: rgba(99, 102, 241, 0.15);
+            --primary-glow: rgba(99, 102, 241, 0.32);
+            --gradient: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
+            --gradient-maths: linear-gradient(135deg, var(--maths-1) 0%, var(--maths-2) 100%);
+            --success: #10b981;
+            --success-soft: rgba(16, 185, 129, 0.14);
+            --warn: #f59e0b;
+            --warn-soft: rgba(245, 158, 11, 0.14);
+            --danger: #ef4444;
+            --danger-soft: rgba(239, 68, 68, 0.14);
+            --radius-xl: 22px;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --shadow: 0 12px 36px -12px rgba(0, 0, 0, 0.45);
+            --font-main: 'Outfit', system-ui, -apple-system, sans-serif;
+            --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+        }
+        body.theme-midnight {
+            --bg: #020617;
+            --bg-elev: #070d1e;
+            --surface: #0b1224;
+            --surface-2: #121c36;
+            --surface-glass: rgba(2, 6, 23, 0.86);
+        }
+        body.theme-light {
+            --bg: #f3f5fa;
+            --bg-elev: #ffffff;
+            --surface: #ffffff;
+            --surface-2: #eef2f9;
+            --surface-glass: rgba(243, 245, 250, 0.88);
+            --text: #0f172a;
+            --text-muted: #475569;
+            --text-dim: #64748b;
+            --border: rgba(15, 23, 42, 0.09);
+            --border-strong: rgba(15, 23, 42, 0.18);
+            --shadow: 0 12px 30px -14px rgba(15, 23, 42, 0.15);
+        }
+        body.theme-sepia {
+            --bg: #f5ede0;
+            --bg-elev: #fcf7ee;
+            --surface: #fffaf1;
+            --surface-2: #efe3cf;
+            --surface-glass: rgba(245, 237, 224, 0.9);
+            --text: #2c2117;
+            --text-muted: #6e5842;
+            --text-dim: #8c755d;
+            --border: rgba(74, 52, 32, 0.12);
+            --border-strong: rgba(74, 52, 32, 0.24);
+            --primary: #b45309;
+            --primary-2: #d97706;
+            --shadow: 0 10px 28px -14px rgba(60, 40, 20, 0.18);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: var(--font-main);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.5;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        button, input, select, textarea { font-family: inherit; color: inherit; }
+        button { cursor: pointer; background: none; border: none; }
+        a { color: inherit; text-decoration: none; }
+        .tabular { font-variant-numeric: tabular-nums; }
+        .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+        /* Header */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            height: 64px;
+            padding: 0 20px;
+            background: var(--surface-glass);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1.15rem;
+            letter-spacing: -0.02em;
+        }
+        .brand-mark {
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #6366f1, #06b6d4);
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font-size: 1rem;
+            box-shadow: 0 4px 14px var(--primary-glow);
+        }
+        .brand span {
+            background: linear-gradient(135deg, #818cf8, #22d3ee);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hdr-right { display: flex; align-items: center; gap: 8px; }
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+        .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); }
+        .pill.sync-ok .dot { background: var(--success); box-shadow: 0 0 8px var(--success); }
+        .pill.sync-idle .dot { background: var(--text-dim); }
+        .icon-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            display: grid;
+            place-items: center;
+            font-size: 0.95rem;
+            transition: 0.16s ease;
+        }
+        .icon-btn:hover { color: var(--text); border-color: var(--primary); background: var(--primary-soft); }
+        @media (max-width: 680px) { .hide-sm { display: none; } }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: var(--radius-md);
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: 0.18s ease;
+            white-space: nowrap;
+        }
+        .btn-primary { background: var(--gradient); color: #fff; box-shadow: 0 6px 16px -4px var(--primary-glow); }
+        .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.06); }
+        .btn-maths { background: var(--gradient-maths); color: #fff; box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.35); }
+        .btn-maths:hover { transform: translateY(-1px); filter: brightness(1.06); }
+        .btn-secondary { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+        .btn-secondary:hover { border-color: var(--primary); background: var(--primary-soft); }
+        .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(239,68,68,0.3); }
+        .btn-danger:hover { background: var(--danger); color: #fff; }
+        .btn-sm { padding: 7px 12px; font-size: 0.8rem; border-radius: 9px; }
+
+        /* Container */
+        .container { max-width: 1180px; margin: 0 auto; padding: 24px 20px 80px; }
+        @media (max-width: 640px) { .container { padding: 16px 12px 72px; } }
+
+        /* Hero Overview */
+        .hero {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 24px;
+            align-items: center;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(600px circle at 5% -20%, rgba(99, 102, 241, 0.22), transparent 45%),
+                radial-gradient(500px circle at 95% 110%, rgba(6, 182, 212, 0.16), transparent 50%);
+            pointer-events: none;
+        }
+        .hero > * { position: relative; z-index: 1; }
+        .hero-date { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--primary); margin-bottom: 6px; }
+        .hero-title { font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 800; letter-spacing: -0.025em; margin-bottom: 6px; }
+        .hero-sub { color: var(--text-muted); font-size: 0.92rem; margin-bottom: 16px; }
+
+        .kpi-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .kpi {
+            background: var(--bg-elev);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 10px 14px;
+            min-width: 112px;
+        }
+        .kpi-val { font-size: 1.2rem; font-weight: 800; line-height: 1.15; }
+        .kpi-lbl { font-size: 0.72rem; color: var(--text-muted); }
+        .kpi-val.fire { color: #f97316; }
+        .kpi-val.green { color: var(--success); }
+        .kpi-val.blue { color: #38bdf8; }
+
+        .ring-card {
+            background: var(--bg-elev);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 18px 22px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+        .ring-wrap { position: relative; width: 104px; height: 104px; flex-shrink: 0; }
+        .ring-wrap svg { width: 104px; height: 104px; transform: rotate(-90deg); }
+        .ring-bg { fill: none; stroke: var(--surface-2); stroke-width: 10; }
+        .ring-fg { fill: none; stroke: url(#goalGrad); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 0.6s ease; }
+        .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; }
+        .ring-pct { font-size: 1.35rem; font-weight: 800; }
+        .ring-lbl { font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); margin-top: 2px; }
+        @media (max-width: 900px) {
+            .hero { grid-template-columns: 1fr; }
+            .ring-card { justify-content: flex-start; }
+        }
+
+        /* Section headers */
+        .sec-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 24px 0 12px;
+            gap: 10px;
+        }
+        .sec-title {
+            font-size: 0.85rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Courses Grid */
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+        @media (max-width: 780px) { .courses-grid { grid-template-columns: 1fr; } }
+
+        .course-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .course-card:hover { transform: translateY(-2px); border-color: var(--border-strong); }
+        .course-card.reasoning::before, .course-card.maths::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+        }
+        .course-card.reasoning::before { background: var(--gradient); }
+        .course-card.maths::before { background: var(--gradient-maths); }
+
+        .cc-top { display: flex; align-items: center; gap: 14px; }
+        .cc-icon {
+            width: 52px; height: 52px;
+            border-radius: 14px;
+            display: grid; place-items: center;
+            font-size: 1.4rem; color: #fff; flex-shrink: 0;
+        }
+        .reasoning .cc-icon { background: var(--gradient); box-shadow: 0 6px 16px -6px var(--primary-glow); }
+        .maths .cc-icon { background: var(--gradient-maths); box-shadow: 0 6px 16px -6px rgba(37,99,235,0.45); }
+        .cc-title-wrap { flex: 1; min-width: 0; }
+        .cc-title { font-size: 1.15rem; font-weight: 800; line-height: 1.2; }
+        .cc-sub { font-size: 0.8rem; color: var(--text-muted); }
+        .cc-pct { font-size: 1.35rem; font-weight: 800; }
+        .reasoning .cc-pct { color: #818cf8; }
+        .maths .cc-pct { color: #38bdf8; }
+
+        .bar { height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+        .bar > span { display: block; height: 100%; border-radius: 99px; transition: width 0.5s ease; }
+        .reasoning .bar > span { background: var(--gradient); }
+        .maths .bar > span { background: var(--gradient-maths); }
+
+        .cc-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        .cc-stat {
+            background: var(--bg-elev);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 10px;
+            text-align: center;
+        }
+        .cc-stat .v { font-size: 0.92rem; font-weight: 700; }
+        .cc-stat .l { font-size: 0.68rem; color: var(--text-dim); }
+
+        .cc-last {
+            background: var(--bg-elev);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 10px 12px;
+            font-size: 0.8rem;
+        }
+        .cc-last-k { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); margin-bottom: 2px; }
+        .cc-last-t { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .cc-last-m { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
+        .cc-actions { display: flex; gap: 8px; margin-top: auto; }
+
+        /* Analytics + Planner 2-col */
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 1.25fr 0.75fr;
+            gap: 16px;
+            margin-top: 4px;
+        }
+        @media (max-width: 920px) { .bottom-grid { grid-template-columns: 1fr; } }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+        .panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+            gap: 8px;
+        }
+        .panel-title { font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+        /* 7-day stacked bar chart */
+        .chart-wrap {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            align-items: end;
+            height: 160px;
+            padding: 12px 4px 4px;
+            border-bottom: 1px solid var(--border);
+        }
+        .chart-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 4px; }
+        .chart-val { font-size: 0.68rem; color: var(--text-dim); font-weight: 600; }
+        .chart-stack {
+            width: 100%;
+            max-width: 44px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            gap: 2px;
+            min-height: 4px;
+        }
+        .seg-r { background: linear-gradient(180deg, #818cf8, #6366f1); border-radius: 5px 5px 2px 2px; transition: height 0.4s ease; }
+        .seg-m { background: linear-gradient(180deg, #22d3ee, #2563eb); border-radius: 2px 2px 5px 5px; transition: height 0.4s ease; }
+        .chart-day { font-size: 0.72rem; font-weight: 600; color: var(--text-muted); margin-top: 6px; text-align: center; }
+        .chart-day.today { color: var(--primary); font-weight: 800; }
+        .legend { display: flex; gap: 16px; font-size: 0.74rem; color: var(--text-muted); margin-top: 10px; }
+        .legend span { display: inline-flex; align-items: center; gap: 6px; }
+        .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+        /* 28-day heatmap */
+        .heatmap {
+            display: grid;
+            grid-template-columns: repeat(14, 1fr);
+            gap: 5px;
+            margin-top: 14px;
+        }
+        @media (max-width: 480px) { .heatmap { grid-template-columns: repeat(7, 1fr); } }
+        .hm-cell {
+            aspect-ratio: 1;
+            border-radius: 6px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            position: relative;
+        }
+        .hm-cell.l1 { background: rgba(99, 102, 241, 0.25); }
+        .hm-cell.l2 { background: rgba(99, 102, 241, 0.5); }
+        .hm-cell.l3 { background: rgba(16, 185, 129, 0.65); }
+        .hm-cell.l4 { background: #10b981; }
+        .hm-cell.today { outline: 2px solid var(--text); outline-offset: 1px; }
+
+        /* Daily Planner */
+        .task-form { display: flex; gap: 8px; margin-bottom: 12px; }
+        .input {
+            width: 100%;
+            background: var(--bg-elev);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 0.86rem;
+            outline: none;
+        }
+        .input:focus { border-color: var(--primary); }
+        .task-list { display: flex; flex-direction: column; gap: 7px; max-height: 290px; overflow-y: auto; }
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 11px;
+            background: var(--bg-elev);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.86rem;
+        }
+        .task-check {
+            width: 20px; height: 20px;
+            border-radius: 6px;
+            border: 2px solid var(--border-strong);
+            display: grid; place-items: center;
+            font-size: 0.62rem; color: transparent; flex-shrink: 0;
+        }
+        .task-check.done { background: var(--success); border-color: var(--success); color: #fff; }
+        .task-text { flex: 1; min-width: 0; word-break: break-word; }
+        .task-item.done .task-text { text-decoration: line-through; color: var(--text-dim); }
+        .task-del { color: var(--text-dim); width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; }
+        .task-del:hover { color: var(--danger); background: var(--danger-soft); }
+
+        /* Sync Info Strip */
+        .sync-card {
+            margin-top: 20px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .sync-card-left { display: flex; align-items: center; gap: 14px; }
+        .sync-icon {
+            width: 44px; height: 44px; border-radius: 12px;
+            background: var(--primary-soft); color: var(--primary);
+            display: grid; place-items: center; font-size: 1.2rem;
+        }
+        .sync-card h4 { font-size: 0.96rem; font-weight: 700; }
+        .sync-card p { font-size: 0.8rem; color: var(--text-muted); }
+
+        /* Modals */
+        .modal-backdrop {
+            position: fixed; inset: 0;
+            background: rgba(2, 6, 23, 0.72);
+            backdrop-filter: blur(6px);
+            z-index: 900;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-box {
+            width: 100%; max-width: 560px; max-height: 90vh;
+            background: var(--surface);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            display: flex; flex-direction: column;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+        }
+        .modal-head {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .modal-head h3 { font-size: 1.05rem; font-weight: 700; }
+        .modal-body { padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+        .field-lbl { font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 5px; display: block; }
+        .info-box {
+            background: var(--bg-elev);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.55;
+        }
+        .info-box strong { color: var(--text); }
+        .info-box ol { padding-left: 18px; margin-top: 6px; display: flex; flex-direction: column; gap: 3px; }
+        .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .choice-card {
+            padding: 13px; border-radius: 12px;
+            border: 2px solid var(--border); background: var(--bg-elev);
+            display: flex; align-items: center; gap: 10px;
+            font-weight: 600; font-size: 0.88rem;
+        }
+        .choice-card.active { border-color: var(--primary); background: var(--primary-soft); }
+
+        #toast-wrap {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            z-index: 9999; display: flex; flex-direction: column; gap: 8px; align-items: center;
+            pointer-events: none; max-width: calc(100vw - 24px);
+        }
+        .toast {
+            pointer-events: auto;
+            background: #0f172a; color: #f8fafc;
+            border: 1px solid rgba(148,163,184,0.28);
+            padding: 10px 16px; border-radius: 12px;
+            font-size: 0.84rem; font-weight: 500;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .toast i.ok { color: var(--success); }
+        .toast i.warn { color: var(--warn); }
+        .toast i.info { color: #818cf8; }
+
+        .app-footer {
+            text-align: center;
+            margin-top: 32px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border);
+            font-size: 0.78rem;
+            color: var(--text-dim);
+        }
+    </style>
 </head>
+<body class="theme-dark">
 
-<body>
-    <div class="container">
-        <!-- Subject Switcher Tabs -->
-        <div class="subject-tabs glass-panel">
-            <button class="subj-btn active" data-subject="maths">📐 Mathematics</button>
-            <button class="subj-btn" data-subject="gk">🌎 GK (General Knowledge)</button>
-            <button class="subj-btn" data-subject="reasoning">🧠 Reasoning</button>
-            <button class="subj-btn" data-subject="english">🔤 English</button>
-            <button class="subj-btn" data-subject="daily">📅 Daily Schedule</button>
+    <svg width="0" height="0" style="position:absolute">
+        <defs>
+            <linearGradient id="goalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#6366f1"/>
+                <stop offset="100%" stop-color="#06b6d4"/>
+            </linearGradient>
+        </defs>
+    </svg>
+
+    <header class="app-header">
+        <div class="brand">
+            <div class="brand-mark"><i class="fas fa-graduation-cap"></i></div>
+            <div><span>Study</span> Hub</div>
         </div>
+        <div class="hdr-right">
+            <div class="pill hide-sm mono" id="live-clock">00:00:00</div>
+            <button class="pill sync-idle" id="sync-status-pill" onclick="openModal('sync-modal')" title="Phone & PC Sync">
+                <span class="dot"></span><span id="sync-status-lbl">Sync</span>
+            </button>
+            <button class="icon-btn" onclick="openModal('theme-modal')" title="Theme"><i class="fas fa-palette"></i></button>
+            <button class="icon-btn" onclick="openSettingsModal()" title="Daily goal & settings"><i class="fas fa-sliders"></i></button>
+        </div>
+    </header>
 
-        <!-- Header Section -->
-        <header class="glass-panel">
-            <div class="brand-section">
-                <h1 id="subject-title">Study Tracker</h1>
-                <p id="subject-desc">Mathematics progress, revision, and syllabus mastery</p>
-            </div>
+    <main class="container">
 
-            <div class="action-bar">
-                <!-- Streak Badge -->
-                <div class="btn"
-                    style="background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.2); color: var(--warning); cursor: default; gap: 6px;">
-                    <span>🔥</span>
-                    <span id="streak-value" style="font-weight: 800;">0</span>
-                    <span>Day Streak</span>
-                </div>
-
-                <!-- Theme Toggle -->
-                <button class="btn btn-icon theme-toggle" id="theme-toggle" title="Toggle Theme">
-                    <svg id="theme-icon" viewBox="0 0 24 24"></svg>
-                </button>
-
-                <!-- CSV Upload/Import -->
-                <div class="file-input-wrapper btn">
-                    <span>Import CSV</span>
-                    <input type="file" id="csv-file-picker" accept=".csv">
-                </div>
-
-                <!-- CSV Export -->
-                <button class="btn btn-primary" id="btn-export">
-                    <span>Export CSV</span>
-                </button>
-
-                <!-- Reset Defaults -->
-                <button class="btn" id="btn-reset"
-                    style="color: var(--danger); border-color: rgba(239, 68, 68, 0.2); background: rgba(239, 68, 68, 0.05);"
-                    title="Reset to Defaults">
-                    <span>Reset</span>
-                </button>
-
-                <!-- Cloud Sync -->
-                <button class="btn" id="btn-cloud-settings" style="gap: 6px;" title="Cloud Sync Settings">
-                    <span id="cloud-status-icon">☁️</span>
-                    <span id="cloud-status-text">Cloud Sync</span>
-                </button>
-            </div>
-        </header>
-
-        <!-- Stats Grid Dashboard -->
-        <div class="dashboard-grid">
-            <!-- Overall Progress Circle -->
-            <div class="glass-panel stat-card info">
-                <div class="progress-ring-container">
-                    <svg class="progress-ring" width="80" height="80">
-                        <circle class="progress-ring-track" stroke="rgba(255,255,255,0.05)" stroke-width="6"
-                            fill="transparent" cx="40" cy="40" r="34"></circle>
-                        <circle id="progress-ring-circle" class="progress-ring-circle" stroke="var(--primary)"
-                            stroke-width="6" fill="transparent" cx="40" cy="40" r="34" stroke-dasharray="213.628"
-                            stroke-dashoffset="213.628"></circle>
-                    </svg>
-                    <span id="progress-percent-text" class="progress-percentage">0%</span>
-                </div>
-                <div class="stat-content">
-                    <span class="stat-value" id="total-stats-value">0/404</span>
-                    <span class="stat-label">Total Completion</span>
-                </div>
-            </div>
-
-            <!-- Revisions Progress Card -->
-            <div class="glass-panel stat-card success">
-                <div class="stat-icon">📚</div>
-                <div class="stat-content">
-                    <div class="revision-progress-list">
-                        <div class="revision-progress-item">
-                            <div class="revision-progress-header">
-                                <span>Notes Made</span>
-                                <span id="notes-stats-label">0/0</span>
-                            </div>
-                            <div class="progress-bar-bg">
-                                <div id="notes-progress-fill" class="progress-bar-fill info"></div>
-                            </div>
-                        </div>
-                        <div class="revision-progress-item">
-                            <div class="revision-progress-header">
-                                <span>Revision 1</span>
-                                <span id="rev1-stats-label">0/0</span>
-                            </div>
-                            <div class="progress-bar-bg">
-                                <div id="rev1-progress-fill" class="progress-bar-fill success"></div>
-                            </div>
-                        </div>
-                        <div class="revision-progress-item">
-                            <div class="revision-progress-header">
-                                <span>Revision 2</span>
-                                <span id="rev2-stats-label">0/0</span>
-                            </div>
-                            <div class="progress-bar-bg">
-                                <div id="rev2-progress-fill" class="progress-bar-fill"></div>
-                            </div>
-                        </div>
+        <!-- HERO SUMMARY -->
+        <section class="hero">
+            <div>
+                <div class="hero-date" id="hero-date">Today</div>
+                <h1 class="hero-title" id="hero-greeting">Welcome back!</h1>
+                <p class="hero-sub">All your courses, daily study time, streak, and targets in one place.</p>
+                <div class="kpi-row tabular">
+                    <div class="kpi">
+                        <div class="kpi-val fire" id="kpi-streak">0d</div>
+                        <div class="kpi-lbl">Study Streak</div>
+                    </div>
+                    <div class="kpi">
+                        <div class="kpi-val blue" id="kpi-today">0m</div>
+                        <div class="kpi-lbl">Today</div>
+                    </div>
+                    <div class="kpi">
+                        <div class="kpi-val green" id="kpi-completed">0 / 1506</div>
+                        <div class="kpi-lbl">Items Done</div>
+                    </div>
+                    <div class="kpi">
+                        <div class="kpi-val" id="kpi-total-time">0m</div>
+                        <div class="kpi-lbl">Total Watch</div>
                     </div>
                 </div>
             </div>
 
-            <!-- Questions Solved & Weak Topics Card -->
-            <div class="glass-panel stat-card warning">
-                <div class="stat-icon">🎯</div>
-                <div class="stat-content">
-                    <div style="display: flex; justify-content: space-between; width: 100%;">
-                        <div>
-                            <span class="stat-value" id="questions-stats-value">0</span>
-                            <span class="stat-label" style="display: block;">Questions Solved</span>
-                        </div>
-                        <div style="text-align: right; border-left: 1px solid var(--card-border); padding-left: 20px;">
-                            <span class="stat-value" id="weak-stats-value" style="color: var(--warning);">0</span>
-                            <span class="stat-label" style="display: block;">Weak Topics</span>
-                        </div>
+            <div class="ring-card">
+                <div class="ring-wrap">
+                    <svg viewBox="0 0 100 100">
+                        <circle class="ring-bg" cx="50" cy="50" r="41"/>
+                        <circle class="ring-fg" id="goal-ring" cx="50" cy="50" r="41" stroke-dasharray="257.61" stroke-dashoffset="257.61"/>
+                    </svg>
+                    <div class="ring-center">
+                        <div class="ring-pct tabular" id="goal-ring-pct">0%</div>
+                        <div class="ring-lbl">Daily Goal</div>
                     </div>
                 </div>
+                <div>
+                    <div style="font-weight:800;font-size:1.1rem;" class="tabular" id="goal-summary-lbl">0m / 120m</div>
+                    <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:8px;" id="goal-remain-lbl">Keep going!</div>
+                    <button class="btn btn-secondary btn-sm" onclick="openSettingsModal()"><i class="fas fa-bullseye"></i> Edit Goal</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- COURSES -->
+        <div class="sec-head">
+            <div class="sec-title"><i class="fas fa-book-open"></i> Your Courses</div>
+            <span style="font-size:0.76rem;color:var(--text-dim);">Click a course to open or resume where you stopped</span>
+        </div>
+
+        <section class="courses-grid" id="courses-grid"></section>
+
+        <!-- ANALYTICS & DAILY PLANNER -->
+        <div class="sec-head">
+            <div class="sec-title"><i class="fas fa-chart-column"></i> Daily Activity &amp; Planner</div>
+        </div>
+
+        <section class="bottom-grid">
+            <div class="panel">
+                <div class="panel-head">
+                    <div class="panel-title"><i class="fas fa-fire-flame-curved" style="color:#f97316"></i> Last 7 Days Watch Time</div>
+                    <span class="mono" style="font-size:0.78rem;color:var(--text-muted);" id="week-total-lbl">0m this week</span>
+                </div>
+                <div class="chart-wrap" id="weekly-chart"></div>
+                <div class="legend">
+                    <span><i style="background:#6366f1"></i> Reasoning</span>
+                    <span><i style="background:#06b6d4"></i> Maths</span>
+                    <span style="margin-left:auto;">Last 28 days activity below</span>
+                </div>
+                <div class="heatmap" id="heatmap"></div>
             </div>
 
-            <!-- Next Up Class Suggestion -->
-            <div class="glass-panel stat-card" style="min-height: 100px;">
-                <div class="stat-icon" style="background: rgba(99, 102, 241, 0.15); color: var(--primary)">⚡</div>
-                <div class="stat-content" id="next-up-container">
-                    <span class="stat-label">Next Lecture</span>
-                    <span class="next-title">Loading next lecture...</span>
+            <div class="panel">
+                <div class="panel-head">
+                    <div class="panel-title"><i class="fas fa-list-check" style="color:var(--success)"></i> Today's Checklist</div>
+                    <span class="tabular" style="font-size:0.78rem;color:var(--text-muted);" id="task-cnt-lbl">0/0</span>
+                </div>
+                <form class="task-form" onsubmit="addTask(event)">
+                    <input type="text" class="input" id="task-input" placeholder="Add a daily target...">
+                    <button class="btn btn-primary btn-sm" type="submit"><i class="fas fa-plus"></i></button>
+                </form>
+                <div class="task-list" id="task-list"></div>
+            </div>
+        </section>
+
+        <!-- SYNC & BACKUP BANNER -->
+        <section class="sync-card">
+            <div class="sync-card-left">
+                <div class="sync-icon"><i class="fas fa-cloud-arrow-up"></i></div>
+                <div>
+                    <h4>Keep Progress Synced on Phone &amp; PC</h4>
+                    <p id="sync-banner-desc">Export/import one backup file anytime, or connect a free private GitHub Gist for automatic cross-device sync.</p>
+                </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-secondary btn-sm" onclick="exportAllBackup()"><i class="fas fa-download"></i> Export All</button>
+                <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                    <i class="fas fa-upload"></i> Import All
+                    <input type="file" accept="application/json" style="display:none;" onchange="importAllBackup(event)">
+                </label>
+                <button class="btn btn-primary btn-sm" onclick="openModal('sync-modal')"><i class="fas fa-rotate"></i> Cloud Sync</button>
+            </div>
+        </section>
+
+        <footer class="app-footer">
+            Progress is read directly from your browser's local storage for Reasoning Spl 45 &amp; Maths Special VOD 8.0.
+        </footer>
+    </main>
+
+    <!-- THEME MODAL -->
+    <div class="modal-backdrop" id="theme-modal" onclick="backdropClose(event,'theme-modal')">
+        <div class="modal-box" style="max-width:440px;">
+            <div class="modal-head">
+                <h3><i class="fas fa-palette" style="color:var(--primary)"></i> Color Theme</h3>
+                <button class="icon-btn" onclick="closeModal('theme-modal')"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="theme-grid">
+                    <button class="choice-card" data-theme="dark" onclick="setTheme('dark')"><i class="fas fa-moon" style="color:#818cf8"></i> Dark</button>
+                    <button class="choice-card" data-theme="midnight" onclick="setTheme('midnight')"><i class="fas fa-meteor" style="color:#c084fc"></i> Midnight</button>
+                    <button class="choice-card" data-theme="light" onclick="setTheme('light')"><i class="fas fa-sun" style="color:#f59e0b"></i> Light</button>
+                    <button class="choice-card" data-theme="sepia" onclick="setTheme('sepia')"><i class="fas fa-book-open" style="color:#b45309"></i> Warm Focus</button>
                 </div>
             </div>
         </div>
+    </div>
 
-        <!-- Phase Breakdown Dashboard -->
-        <div class="glass-panel phase-panel">
-            <h2 class="panel-title">🏁 Syllabus Phase Breakdown</h2>
-            <div class="phase-grid" id="phase-cards-container">
-                <!-- Filled dynamically by JavaScript -->
+    <!-- SETTINGS MODAL -->
+    <div class="modal-backdrop" id="settings-modal" onclick="backdropClose(event,'settings-modal')">
+        <div class="modal-box" style="max-width:460px;">
+            <div class="modal-head">
+                <h3><i class="fas fa-sliders" style="color:var(--primary)"></i> Dashboard Settings</h3>
+                <button class="icon-btn" onclick="closeModal('settings-modal')"><i class="fas fa-times"></i></button>
             </div>
-        </div>
-
-        <!-- Daily Tracker Date & Day Navigator Panel -->
-        <div class="glass-panel daily-nav-panel" id="daily-nav-panel" style="display: none;">
-            <div class="daily-nav-left">
-                <button class="btn btn-icon" id="btn-prev-day" title="Previous Day">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="15 18 9 12 15 6"></polyline>
-                    </svg>
-                </button>
-                <div class="daily-date-group">
-                    <span class="daily-day-badge" id="daily-day-badge">Day 1</span>
-                    <input type="date" id="daily-date-picker" class="daily-date-input" min="2026-09-01" max="2026-12-29" value="2026-09-01">
-                    <span class="phase-badge foundation" id="daily-phase-badge" style="font-size: 0.72rem; padding: 3px 8px;">Foundation</span>
-                </div>
-                <button class="btn btn-icon" id="btn-next-day" title="Next Day">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="9 18 15 12 9 6"></polyline>
-                    </svg>
-                </button>
-                <button class="btn btn-sm" id="btn-today">Today</button>
-            </div>
-
-            <div class="daily-nav-center">
-                <div class="filter-selects" style="min-width: 170px;">
-                    <select id="daily-day-select" title="Jump to Day">
-                        <!-- Filled dynamically with Day 1 to 120 -->
+            <div class="modal-body">
+                <div>
+                    <label class="field-lbl">Combined Daily Study Goal (minutes)</label>
+                    <select class="input" id="root-goal-select" onchange="updateDailyGoal(Number(this.value))">
+                        <option value="60">60 min (1 hour)</option>
+                        <option value="90">90 min (1.5 hours)</option>
+                        <option value="120">120 min (2 hours)</option>
+                        <option value="180">180 min (3 hours)</option>
+                        <option value="240">240 min (4 hours)</option>
+                        <option value="300">300 min (5 hours)</option>
                     </select>
                 </div>
-                <div class="view-toggle-group">
-                    <button class="btn btn-sm active" id="btn-view-day" title="Focused 13 slots for the selected day">🎯 Day View</button>
-                    <button class="btn btn-sm" id="btn-view-all" title="Browse all 120 days of schedule">📋 All 120 Days</button>
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;">
+                    <div>
+                        <div style="font-weight:600;font-size:0.9rem;">Auto-reset checklist each day</div>
+                        <div style="font-size:0.76rem;color:var(--text-muted);">Keeps your tasks, unchecks them on a new date</div>
+                    </div>
+                    <input type="checkbox" id="root-autoreset" style="width:18px;height:18px;accent-color:var(--primary);" onchange="toggleAutoReset(this.checked)">
                 </div>
-            </div>
-
-            <div class="daily-nav-right">
-                <button class="btn btn-sm" id="btn-mark-day-done" style="border-color: rgba(16, 185, 129, 0.3); background: rgba(16, 185, 129, 0.08); color: var(--success); font-weight: 600;">
-                    ✓ Mark Day Done
-                </button>
-            </div>
-        </div>
-
-        <!-- Filter & Search Controls Bar -->
-        <div class="glass-panel controls-panel">
-            <!-- Search & Dropdown Group -->
-            <div class="search-filter-group">
-                <!-- Search -->
-                <div class="search-wrapper">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    </svg>
-                    <input type="text" id="search-input" placeholder="Search by lecture name or topic...">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border);">
+                    <button class="btn btn-secondary btn-sm" onclick="exportAllBackup()"><i class="fas fa-download"></i> Export Combined JSON</button>
+                    <button class="btn btn-danger btn-sm" onclick="resetRootTasks()"><i class="fas fa-rotate-left"></i> Uncheck Today's Tasks</button>
                 </div>
-
-                <!-- Topic Selector & More Filter Dropdowns -->
-                <div class="filter-selects">
-                    <select id="topic-filter">
-                        <option value="All">All Topics</option>
-                    </select>
-                </div>
-            </div>
-
-            <!-- Phase Tabs -->
-            <div class="filter-tabs">
-                <button class="tab-btn active" data-phase="All">All Phases</button>
-                <button class="tab-btn" data-phase="Foundation">Foundation</button>
-                <button class="tab-btn" data-phase="Arithmetic">Arithmetic</button>
-                <button class="tab-btn" data-phase="Advanced Maths">Advanced</button>
-            </div>
-
-
-
-            <!-- Quick Status Filters -->
-            <div class="status-pills-bar">
-                <button class="pill-btn active" data-status="All">All Lectures</button>
-                <button class="pill-btn" data-status="Completed">Completed</button>
-                <button class="pill-btn" data-status="Pending">Pending</button>
-                <button class="pill-btn" data-status="NotesPending">Notes Pending</button>
-                <button class="pill-btn" data-status="Rev1">R1 Pending</button>
-                <button class="pill-btn" data-status="Rev2">R2 Pending</button>
-                <button class="pill-btn" data-status="Weak">Weak Topics</button>
-            </div>
-        </div>
-
-        <!-- Lectures List Panel -->
-        <div class="glass-panel table-panel">
-            <div class="table-responsive">
-                <table>
-                    <thead id="table-head">
-                        <tr id="table-head-row">
-                            <th style="width: 80px;">Class</th>
-                            <th>Lecture Details</th>
-                            <th style="width: 180px;">Topic</th>
-                            <th style="width: 80px;">Complete</th>
-                            <th style="width: 100px;">Notes Made</th>
-                            <th style="width: 100px;">Revisions</th>
-                            <th style="width: 130px;">Qns Solved</th>
-                            <th style="width: 70px;">Weak</th>
-                            <th style="width: 140px;">Completion & Notes</th>
-                        </tr>
-                    </thead>
-                    <tbody id="lectures-list">
-                        <!-- Filled dynamically by JavaScript -->
-                        <tr>
-                            <td colspan="9">
-                                <div style="text-align: center; padding: 40px; color: var(--text-muted);">
-                                    Parsing course lectures database...
-                                </div>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- Bottom Counter Status bar -->
-            <div class="bottom-bar">
-                <span id="showing-count">Showing 0 of 0 lectures</span>
-                <span>💡 Tip: Click revision buttons R1/R2 to toggle study stages, or mark weak topics for prioritized
-                    review.</span>
             </div>
         </div>
     </div>
 
-    <!-- Notes & Custom Details Side Drawer -->
-    <div class="drawer-backdrop" id="drawer-backdrop"></div>
-    <div class="drawer" id="drawer">
-        <div class="drawer-header">
-            <div>
-                <h3 id="drawer-lecture-title">Lecture Notes</h3>
-                <p id="drawer-phase-topic" style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">
-                </p>
+    <!-- PHONE <-> PC CLOUD SYNC MODAL (PRIVATE GITHUB GIST) -->
+    <div class="modal-backdrop" id="sync-modal" onclick="backdropClose(event,'sync-modal')">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3><i class="fas fa-cloud" style="color:var(--primary)"></i> Phone &amp; PC Sync (Private GitHub Gist)</h3>
+                <button class="icon-btn" onclick="closeModal('sync-modal')"><i class="fas fa-times"></i></button>
             </div>
-            <button class="close-btn" id="drawer-close">&times;</button>
-        </div>
-
-        <div class="drawer-body">
-            <!-- Completion Date -->
-            <div class="form-group">
-                <label for="drawer-date">Completion Date</label>
-                <input type="date" id="drawer-date">
-            </div>
-
-            <!-- Detailed Notes -->
-            <div class="form-group">
-                <label for="drawer-notes">Study Notes / Important Formulas</label>
-                <textarea id="drawer-notes"
-                    placeholder="Write formulas, weak spots, or things to review here..."></textarea>
-            </div>
-        </div>
-
-        <div class="drawer-footer">
-            <button class="btn" id="drawer-cancel">Cancel</button>
-            <button class="btn btn-primary" id="drawer-save">Save Changes</button>
-        </div>
-    </div>
-
-    <!-- Cloud Sync Settings Side Drawer -->
-    <div class="drawer-backdrop" id="cloud-backdrop"></div>
-    <div class="drawer" id="cloud-drawer">
-        <div class="drawer-header">
-            <div>
-                <h3>GitHub Gist Cloud Sync</h3>
-                <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">Sync progress across all
-                    your devices securely</p>
-            </div>
-            <button class="close-btn" id="cloud-drawer-close">&times;</button>
-        </div>
-
-        <div class="drawer-body">
-            <!-- Setup instructions info box -->
-            <div class="glass-panel"
-                style="padding: 16px; font-size: 0.82rem; line-height: 1.45; background: rgba(99, 102, 241, 0.04); border-color: rgba(99, 102, 241, 0.12); border-radius: var(--radius-md); margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px;">
-                <h4 style="color: var(--primary); font-weight: 700; font-size: 0.9rem;">Setup Instructions:</h4>
-                <div style="color: var(--text-secondary); display: flex; flex-direction: column; gap: 6px;">
-                    <div>
-                        <strong style="color: var(--text-primary);">Step 1: Access Token</strong><br>
-                        Go to <a href="https://github.com/settings/tokens" target="_blank"
-                            style="color: var(--primary); text-decoration: underline; font-weight: 600;">GitHub
-                            Settings</a> and click <em>Generate new token (classic)</em>. Name it, check the
-                        <strong>gist</strong> box, click generate, and copy the token.
-                    </div>
-                    <div>
-                        <strong style="color: var(--text-primary);">Step 2: Initialize Sync</strong><br>
-                        Paste the token below, leave Gist ID empty, and click <strong>Create New Gist</strong>. The app
-                        will automatically initialize a private backup Gist.
-                    </div>
-                    <div>
-                        <strong style="color: var(--text-primary);">Step 3: Connect Other Devices</strong><br>
-                        On another device, open the app, paste the same Token and Gist ID, click <strong>Link Gist
-                            ID</strong>, and click 📥 <strong>Pull From Cloud</strong>.
-                    </div>
+            <div class="modal-body">
+                <div class="info-box">
+                    <strong>How free cross-device sync works:</strong>
+                    <ol>
+                        <li>Create a free <strong>GitHub Personal Access Token (classic)</strong> at <em>Settings → Developer settings → Tokens (classic)</em> with only the <strong>gist</strong> checkbox enabled.</li>
+                        <li>Paste the token below on your PC and click <strong>Push / Sync</strong> — a <em>private</em> Gist is created automatically and gives you a <strong>Gist ID</strong>.</li>
+                        <li>On your phone, paste the same <strong>Token</strong> and <strong>Gist ID</strong>, then click <strong>Sync Now</strong>. Progress merges automatically (never overwrites completed items!).</li>
+                    </ol>
                 </div>
-            </div>
 
-            <!-- GitHub Token Input -->
-            <div class="form-group">
-                <label for="cloud-token">GitHub Personal Access Token (Classic)</label>
-                <input type="password" id="cloud-token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxxxx">
-            </div>
+                <div>
+                    <label class="field-lbl">GitHub Token (stored only in this browser)</label>
+                    <input type="password" class="input mono" id="sync-token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
+                </div>
+                <div>
+                    <label class="field-lbl">Gist ID (leave blank on first push to auto-create)</label>
+                    <input type="text" class="input mono" id="sync-gist-id" placeholder="e.g. a1b2c3d4e5f6...">
+                </div>
 
-            <!-- Gist ID Input -->
-            <div class="form-group">
-                <label for="cloud-gist-id">Gist ID (Optional)</label>
-                <input type="text" id="cloud-gist-id"
-                    placeholder="Paste existing Gist ID, or leave blank to create new">
-            </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button class="btn btn-primary btn-sm" onclick="gistSyncNow()"><i class="fas fa-rotate"></i> Sync Now (Smart Merge)</button>
+                    <button class="btn btn-secondary btn-sm" onclick="gistPullOnly()"><i class="fas fa-cloud-arrow-down"></i> Pull</button>
+                    <button class="btn btn-secondary btn-sm" onclick="saveSyncConfig()"><i class="fas fa-floppy-disk"></i> Save Config</button>
+                    <button class="btn btn-danger btn-sm" onclick="clearSyncConfig()">Disconnect</button>
+                </div>
 
-            <!-- Setup & Creation Actions -->
-            <div style="display: flex; gap: 10px; margin-top: 10px;">
-                <button class="btn btn-primary" id="btn-create-gist" style="flex: 1;">Create New Gist</button>
-                <button class="btn" id="btn-link-gist" style="flex: 1;">Link Gist ID</button>
-            </div>
+                <div class="info-box" id="sync-log">Status: Not connected yet.</div>
 
-            <hr style="border: 0; border-top: 1px solid var(--card-border); margin: 10px 0;">
-
-            <!-- Force Sync Controls -->
-            <div class="form-group">
-                <label>Manual Synchronization Actions</label>
-                <div style="display: flex; gap: 10px; margin-top: 4px;">
-                    <button class="btn" id="btn-cloud-pull"
-                        style="flex: 1; border-color: rgba(16, 185, 129, 0.2); background: rgba(16, 185, 129, 0.05); color: var(--success);"
-                        disabled>
-                        📥 Pull From Cloud
-                    </button>
-                    <button class="btn" id="btn-cloud-push"
-                        style="flex: 1; border-color: rgba(99, 102, 241, 0.2); background: rgba(99, 102, 241, 0.05); color: var(--primary);"
-                        disabled>
-                        📤 Push To Cloud
-                    </button>
+                <div class="info-box">
+                    <strong>Tip for opening on Phone:</strong> Browsers keep separate local storage for <code>file://</code> files vs websites. You can either use <strong>Export All / Import All</strong> (share the JSON via Telegram Saved Messages / Drive), OR host this folder privately on a web host so both phone and PC open the same URL and share the GitHub Gist sync cleanly.
                 </div>
             </div>
         </div>
-
-        <div class="drawer-footer">
-            <button class="btn" id="cloud-drawer-disconnect"
-                style="color: var(--danger); border-color: rgba(239, 68, 68, 0.2); background: rgba(239, 68, 68, 0.05); margin-right: auto; display: none;">Disconnect</button>
-            <button class="btn" id="cloud-drawer-cancel">Cancel</button>
-            <button class="btn btn-primary" id="cloud-drawer-save">Save Settings</button>
-        </div>
     </div>
 
-    <!-- Toast Notification Popup -->
-    <div id="toast" class="toast">Saved!</div>
+    <div id="toast-wrap"></div>
 
-    <!-- Core App Scripts -->
-    <script src="data.js"></script>
-    <script src="other_subjects_data.js"></script>
-    <script src="daily_data.js"></script>
-    <script src="app.js"></script>
+    <script>
+    const ROOT_KEY = 'study_hub_root_v1';
+    const SYNC_KEY = 'study_hub_sync_cfg';
+
+    const COURSES = [
+        {
+            key: 'reasoning_hub_v2',
+            css: 'reasoning',
+            icon: 'fa-brain',
+            title: 'Reasoning Spl 45',
+            subtitle: 'By Captain America',
+            href: './maths/Reasoning.html',
+            fallbackTotal: 635,
+            fallbackVideos: 324,
+            fallbackPdfs: 311
+        },
+        {
+            key: 'maths_hub_v2',
+            css: 'maths',
+            icon: 'fa-square-root-variable',
+            title: 'Maths Special VOD 8.0',
+            subtitle: 'By Gagan Pratap Sir',
+            href: './maths/Maths.html',
+            fallbackTotal: 871,
+            fallbackVideos: 504,
+            fallbackPdfs: 367
+        }
+    ];
+
+    const DEFAULT_ROOT = () => ({
+        version: 1,
+        dailyGoalMin: 120,
+        autoResetTasks: true,
+        lastTaskDate: todayKey(0),
+        tasks: [
+            { id: 't1', text: 'Complete 2 Reasoning classes', done: false },
+            { id: 't2', text: 'Complete 2 Maths classes', done: false },
+            { id: 't3', text: 'Revise class notes & PDFs', done: false },
+            { id: 't4', text: 'Solve 30 practice PYQs', done: false }
+        ]
+    });
+
+    function todayKey(offsetDays = 0) {
+        const d = new Date();
+        d.setDate(d.getDate() + offsetDays);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function fmtDur(sec) {
+        sec = Math.max(0, Math.floor(sec || 0));
+        const m = Math.floor(sec / 60);
+        if (m < 1) return `${sec}s`;
+        const h = Math.floor(m / 60);
+        const rm = m % 60;
+        return h > 0 ? `${h}h ${rm}m` : `${m}m`;
+    }
+
+    function fmtTime(sec) {
+        if (!Number.isFinite(sec) || sec <= 0) return '00:00';
+        const s = Math.floor(sec);
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const r = s % 60;
+        const p = n => String(n).padStart(2, '0');
+        return h > 0 ? `${h}:${p(m)}:${p(r)}` : `${p(m)}:${p(r)}`;
+    }
+
+    function esc(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function readJson(key, fallback = null) {
+        try {
+            const raw = localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : fallback;
+        } catch { return fallback; }
+    }
+
+    let root = loadRoot();
+    function loadRoot() {
+        const data = readJson(ROOT_KEY, null);
+        const base = DEFAULT_ROOT();
+        const merged = data ? { ...base, ...data, tasks: Array.isArray(data.tasks) ? data.tasks : base.tasks } : base;
+        if (merged.autoResetTasks && merged.lastTaskDate !== todayKey(0)) {
+            merged.tasks = merged.tasks.map(t => ({ ...t, done: false }));
+            merged.lastTaskDate = todayKey(0);
+            localStorage.setItem(ROOT_KEY, JSON.stringify(merged));
+        }
+        return merged;
+    }
+
+    function saveRoot() {
+        try { localStorage.setItem(ROOT_KEY, JSON.stringify(root)); } catch {}
+    }
+
+    function getCourseData(key) {
+        return readJson(key, null);
+    }
+
+    function getCombinedDaily(dayKey) {
+        let total = 0;
+        COURSES.forEach(c => {
+            const d = getCourseData(c.key);
+            if (d && d.stats && d.stats.daily && d.stats.daily[dayKey]) total += d.stats.daily[dayKey];
+        });
+        return total;
+    }
+
+    function computeCombinedStreak() {
+        let streak = 0;
+        const start = getCombinedDaily(todayKey(0)) >= 60 ? 0 : 1;
+        for (let i = start; i < 365; i++) {
+            if (getCombinedDaily(todayKey(-i)) >= 60) streak++;
+            else break;
+        }
+        return streak;
+    }
+
+    function renderAll() {
+        // Theme
+        const theme = localStorage.getItem('theme') || 'dark';
+        document.body.className = `theme-${theme}`;
+        document.querySelectorAll('[data-theme]').forEach(b => b.classList.toggle('active', b.dataset.theme === theme));
+
+        // Greeting & Date
+        const now = new Date();
+        const hr = now.getHours();
+        const greet = hr < 12 ? 'Good morning!' : hr < 17 ? 'Good afternoon!' : 'Good evening!';
+        document.getElementById('hero-greeting').textContent = greet;
+        document.getElementById('hero-date').textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+
+        // Aggregate KPIs
+        let totalItems = 0, totalDone = 0, totalWatch = 0;
+        const todaySec = getCombinedDaily(todayKey(0));
+
+        const cardsHtml = COURSES.map(c => {
+            const data = getCourseData(c.key);
+            const meta = (data && data.meta) || {};
+            const prog = (data && data.progress) || {};
+            const cTotal = meta.totalItems || c.fallbackTotal;
+            const cDone = typeof meta.doneTotal === 'number' ? meta.doneTotal : Object.values(prog).filter(p => p && p.completed).length;
+            const vTotal = meta.totalVideos || c.fallbackVideos;
+            const vDone = typeof meta.doneVideos === 'number' ? meta.doneVideos : 0;
+            const pTotal = meta.totalPdfs || c.fallbackPdfs;
+            const pDone = typeof meta.donePdfs === 'number' ? meta.donePdfs : 0;
+            const watchSec = (data && data.stats && data.stats.totalWatchSeconds) || 0;
+            const todayCourse = (data && data.stats && data.stats.daily && data.stats.daily[todayKey(0)]) || 0;
+            const pct = cTotal ? Math.round((cDone / cTotal) * 100) : 0;
+
+            totalItems += cTotal;
+            totalDone += cDone;
+            totalWatch += watchSec;
+
+            const lastTitle = meta.lastTitle || '';
+            const lastInfo = lastTitle
+                ? `<div class="cc-last">
+                        <div class="cc-last-k">${meta.lastCompleted ? 'Last Completed' : 'Last Played'} · ${esc(meta.lastCategory || '')}</div>
+                        <div class="cc-last-t" title="${esc(lastTitle)}">${esc(lastTitle)}</div>
+                        <div class="cc-last-m mono">${meta.lastDuration > 0 ? `${fmtTime(meta.lastTime)} / ${fmtTime(meta.lastDuration)} (${meta.lastPct}%)` : (meta.lastTime > 0 ? fmtTime(meta.lastTime) : 'Opened')}</div>
+                   </div>`
+                : `<div class="cc-last">
+                        <div class="cc-last-k">Ready to start</div>
+                        <div class="cc-last-t" style="color:var(--text-muted);">No class watched yet</div>
+                        <div class="cc-last-m">Open the course to begin tracking automatically.</div>
+                   </div>`;
+
+            const btnCls = c.css === 'maths' ? 'btn-maths' : 'btn-primary';
+            return `
+                <article class="course-card ${c.css}">
+                    <div class="cc-top">
+                        <div class="cc-icon"><i class="fas ${c.icon}"></i></div>
+                        <div class="cc-title-wrap">
+                            <div class="cc-title">${esc(c.title)}</div>
+                            <div class="cc-sub">${esc(c.subtitle)}</div>
+                        </div>
+                        <div class="cc-pct tabular">${pct}%</div>
+                    </div>
+                    <div class="bar"><span style="width:${pct}%"></span></div>
+                    <div class="cc-stats tabular">
+                        <div class="cc-stat"><div class="v">${vDone}/${vTotal}</div><div class="l">Videos</div></div>
+                        <div class="cc-stat"><div class="v">${pDone}/${pTotal}</div><div class="l">PDFs</div></div>
+                        <div class="cc-stat"><div class="v">${fmtDur(todayCourse)}</div><div class="l">Today</div></div>
+                    </div>
+                    ${lastInfo}
+                    <div class="cc-actions">
+                        <a href="${c.href}" class="btn ${btnCls}" style="flex:1;">
+                            <i class="fas ${lastTitle ? 'fa-play' : 'fa-arrow-right'}"></i> ${lastTitle ? 'Resume Course' : 'Open Course'}
+                        </a>
+                    </div>
+                </article>
+            `;
+        }).join('');
+
+        document.getElementById('courses-grid').innerHTML = cardsHtml;
+        document.getElementById('kpi-streak').textContent = `${computeCombinedStreak()}d`;
+        document.getElementById('kpi-today').textContent = fmtDur(todaySec);
+        document.getElementById('kpi-completed').textContent = `${totalDone} / ${totalItems}`;
+        document.getElementById('kpi-total-time').textContent = fmtDur(totalWatch);
+
+        // Daily goal ring
+        const goalSec = (root.dailyGoalMin || 120) * 60;
+        const gPct = Math.min(100, Math.round((todaySec / goalSec) * 100));
+        const circ = 2 * Math.PI * 41;
+        document.getElementById('goal-ring').style.strokeDashoffset = circ * (1 - gPct / 100);
+        document.getElementById('goal-ring-pct').textContent = `${gPct}%`;
+        document.getElementById('goal-summary-lbl').textContent = `${fmtDur(todaySec)} / ${root.dailyGoalMin || 120}m`;
+        document.getElementById('goal-remain-lbl').textContent = todaySec >= goalSec
+            ? 'Daily goal crushed!'
+            : `${fmtDur(goalSec - todaySec)} left today`;
+
+        renderWeeklyChart();
+        renderHeatmap();
+        renderTasks();
+        renderSyncStatus();
+    }
+
+    function renderWeeklyChart() {
+        const rData = getCourseData('reasoning_hub_v2');
+        const mData = getCourseData('maths_hub_v2');
+        const days = [];
+        let maxSec = 600, weekSum = 0;
+        for (let i = 6; i >= 0; i--) {
+            const k = todayKey(-i);
+            const d = new Date();
+            d.setDate(d.getDate() - i);
+            const r = (rData && rData.stats && rData.stats.daily && rData.stats.daily[k]) || 0;
+            const m = (mData && mData.stats && mData.stats.daily && mData.stats.daily[k]) || 0;
+            const tot = r + m;
+            weekSum += tot;
+            if (tot > maxSec) maxSec = tot;
+            days.push({ label: d.toLocaleDateString('en-US', { weekday: 'short' }), r, m, tot, isToday: i === 0 });
+        }
+        document.getElementById('week-total-lbl').textContent = `${fmtDur(weekSum)} this week`;
+        document.getElementById('weekly-chart').innerHTML = days.map(d => {
+            const rH = Math.round((d.r / maxSec) * 100);
+            const mH = Math.round((d.m / maxSec) * 100);
+            return `
+                <div class="chart-col" title="${d.label}: Reasoning ${fmtDur(d.r)}, Maths ${fmtDur(d.m)}">
+                    <div class="chart-val tabular">${d.tot >= 60 ? Math.round(d.tot / 60) + 'm' : ''}</div>
+                    <div class="chart-stack">
+                        ${d.r > 0 ? `<div class="seg-r" style="height:${Math.max(4, rH)}%"></div>` : ''}
+                        ${d.m > 0 ? `<div class="seg-m" style="height:${Math.max(4, mH)}%"></div>` : ''}
+                    </div>
+                    <div class="chart-day ${d.isToday ? 'today' : ''}">${d.label}</div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function renderHeatmap() {
+        const goalSec = (root.dailyGoalMin || 120) * 60;
+        let html = '';
+        for (let i = 27; i >= 0; i--) {
+            const k = todayKey(-i);
+            const sec = getCombinedDaily(k);
+            let cls = '';
+            if (sec >= goalSec) cls = 'l4';
+            else if (sec >= goalSec * 0.6) cls = 'l3';
+            else if (sec >= goalSec * 0.25) cls = 'l2';
+            else if (sec >= 60) cls = 'l1';
+            html += `<div class="hm-cell ${cls} ${i === 0 ? 'today' : ''}" title="${k}: ${fmtDur(sec)}"></div>`;
+        }
+        document.getElementById('heatmap').innerHTML = html;
+    }
+
+    /* Tasks */
+    function renderTasks() {
+        const done = root.tasks.filter(t => t.done).length;
+        document.getElementById('task-cnt-lbl').textContent = `${done}/${root.tasks.length}`;
+        const list = document.getElementById('task-list');
+        if (!root.tasks.length) {
+            list.innerHTML = `<div style="text-align:center;color:var(--text-dim);font-size:0.82rem;padding:24px 8px;">No daily tasks yet. Add one above!</div>`;
+            return;
+        }
+        list.innerHTML = root.tasks.map(t => `
+            <div class="task-item ${t.done ? 'done' : ''}">
+                <button class="task-check ${t.done ? 'done' : ''}" onclick="toggleTask('${t.id}')"><i class="fas fa-check"></i></button>
+                <div class="task-text">${esc(t.text)}</div>
+                <button class="task-del" onclick="deleteTask('${t.id}')" title="Delete"><i class="fas fa-times"></i></button>
+            </div>
+        `).join('');
+    }
+
+    function addTask(e) {
+        e.preventDefault();
+        const inp = document.getElementById('task-input');
+        const text = inp.value.trim();
+        if (!text) return;
+        root.tasks.push({ id: 't_' + Date.now().toString(36), text, done: false });
+        inp.value = '';
+        saveRoot();
+        renderTasks();
+    }
+
+    function toggleTask(id) {
+        const t = root.tasks.find(x => x.id === id);
+        if (!t) return;
+        t.done = !t.done;
+        saveRoot();
+        renderTasks();
+    }
+
+    function deleteTask(id) {
+        root.tasks = root.tasks.filter(x => x.id !== id);
+        saveRoot();
+        renderTasks();
+    }
+
+    function resetRootTasks() {
+        root.tasks = root.tasks.map(t => ({ ...t, done: false }));
+        saveRoot();
+        renderTasks();
+        toast('Checklist unchecked for today', 'info');
+    }
+
+    /* Modals & Settings */
+    function openModal(id) {
+        if (id === 'sync-modal') {
+            const cfg = getSyncCfg();
+            document.getElementById('sync-token').value = cfg.token || '';
+            document.getElementById('sync-gist-id').value = cfg.gistId || '';
+        }
+        document.getElementById(id).classList.add('open');
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function backdropClose(e, id) { if (e.target.id === id) closeModal(id); }
+
+    function openSettingsModal() {
+        document.getElementById('root-goal-select').value = String(root.dailyGoalMin || 120);
+        document.getElementById('root-autoreset').checked = !!root.autoResetTasks;
+        openModal('settings-modal');
+    }
+    function updateDailyGoal(min) {
+        root.dailyGoalMin = min;
+        saveRoot();
+        renderAll();
+    }
+    function toggleAutoReset(val) {
+        root.autoResetTasks = val;
+        saveRoot();
+    }
+    function setTheme(theme) {
+        localStorage.setItem('theme', theme);
+        renderAll();
+    }
+
+    /* =====================================================================
+       SMART MERGE + UNIFIED BACKUP + GITHUB GIST CLOUD SYNC
+    ===================================================================== */
+    function buildBundle() {
+        return {
+            bundleVersion: 1,
+            exportedAt: Date.now(),
+            root,
+            courses: {
+                reasoning_hub_v2: getCourseData('reasoning_hub_v2'),
+                maths_hub_v2: getCourseData('maths_hub_v2')
+            }
+        };
+    }
+
+    function mergeCourseStores(local, remote) {
+        if (!remote) return local;
+        if (!local) return remote;
+        const out = {
+            ...remote,
+            ...local,
+            progress: { ...(remote.progress || {}) },
+            bookmarks: { ...(remote.bookmarks || {}), ...(local.bookmarks || {}) },
+            notes: { ...(remote.notes || {}) },
+            stats: { totalWatchSeconds: 0, daily: {} },
+            prefs: { ...(remote.prefs || {}), ...(local.prefs || {}) }
+        };
+        // Merge progress per item: union completed, keep newer lastPlayed/currentTime
+        for (const [id, lp] of Object.entries(local.progress || {})) {
+            const rp = out.progress[id];
+            if (!rp) { out.progress[id] = lp; continue; }
+            const useLocal = (lp.lastPlayed || 0) >= (rp.lastPlayed || 0);
+            out.progress[id] = {
+                ...(useLocal ? lp : rp),
+                completed: !!(lp.completed || rp.completed),
+                completedAt: lp.completedAt || rp.completedAt || null,
+                opened: !!(lp.opened || rp.opened),
+                duration: Math.max(lp.duration || 0, rp.duration || 0),
+                watchCount: Math.max(lp.watchCount || 0, rp.watchCount || 0)
+            };
+        }
+        // Merge notes by note.id
+        for (const [id, arr] of Object.entries(local.notes || {})) {
+            const map = new Map();
+            (out.notes[id] || []).forEach(n => map.set(n.id, n));
+            (arr || []).forEach(n => map.set(n.id, n));
+            out.notes[id] = Array.from(map.values()).sort((a, b) => a.time - b.time);
+        }
+        // Merge daily watch stats (take max per day to avoid double counting)
+        const allDays = new Set([
+            ...Object.keys((local.stats && local.stats.daily) || {}),
+            ...Object.keys((remote.stats && remote.stats.daily) || {})
+        ]);
+        let dailySum = 0;
+        for (const dk of allDays) {
+            const v = Math.max((local.stats && local.stats.daily && local.stats.daily[dk]) || 0, (remote.stats && remote.stats.daily && remote.stats.daily[dk]) || 0);
+            out.stats.daily[dk] = v;
+            dailySum += v;
+        }
+        out.stats.totalWatchSeconds = Math.max(
+            dailySum,
+            (local.stats && local.stats.totalWatchSeconds) || 0,
+            (remote.stats && remote.stats.totalWatchSeconds) || 0
+        );
+        // Merge history newest first
+        const histSet = new Set([...(local.history || []), ...(remote.history || [])]);
+        out.history = Array.from(histSet)
+            .sort((a, b) => ((out.progress[b] && out.progress[b].lastPlayed) || 0) - ((out.progress[a] && out.progress[a].lastPlayed) || 0))
+            .slice(0, 12);
+        // Choose most recently played video
+        const lm = (local.meta && local.meta.lastPlayedAt) || 0;
+        const rm = (remote.meta && remote.meta.lastPlayedAt) || 0;
+        if (rm > lm && remote.lastPlayedId) {
+            out.lastPlayedId = remote.lastPlayedId;
+            out.meta = remote.meta;
+        } else if (local.lastPlayedId) {
+            out.lastPlayedId = local.lastPlayedId;
+            out.meta = local.meta || remote.meta;
+        }
+        // Recalculate meta completed counts accurately
+        if (out.meta) {
+            out.meta.doneTotal = Object.values(out.progress).filter(p => p && p.completed).length;
+            out.meta.updatedAt = Date.now();
+        }
+        return out;
+    }
+
+    function applyBundle(bundle, merge = true) {
+        if (!bundle || typeof bundle !== 'object') throw new Error('Invalid backup format');
+        if (bundle.root) {
+            if (merge) {
+                const taskMap = new Map();
+                (bundle.root.tasks || []).forEach(t => taskMap.set(t.id, t));
+                (root.tasks || []).forEach(t => taskMap.set(t.id, t));
+                root = { ...bundle.root, ...root, tasks: Array.from(taskMap.values()) };
+            } else {
+                root = bundle.root;
+            }
+            saveRoot();
+        }
+        const coursesObj = bundle.courses || {};
+        COURSES.forEach(c => {
+            if (!coursesObj[c.key]) return;
+            const merged = merge ? mergeCourseStores(getCourseData(c.key), coursesObj[c.key]) : coursesObj[c.key];
+            try { localStorage.setItem(c.key, JSON.stringify(merged)); } catch {}
+        });
+        renderAll();
+    }
+
+    function exportAllBackup() {
+        const blob = new Blob([JSON.stringify(buildBundle(), null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `study-hub-all-${todayKey()}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        toast('Combined backup exported', 'ok');
+    }
+
+    function importAllBackup(ev) {
+        const f = ev.target.files && ev.target.files[0];
+        ev.target.value = '';
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+            try {
+                const parsed = JSON.parse(String(reader.result));
+                if (parsed.bundleVersion && parsed.courses) {
+                    applyBundle(parsed, true);
+                } else if (parsed.progress && parsed.meta && parsed.meta.title) {
+                    // Single-course backup support too!
+                    const key = /maths/i.test(parsed.meta.title) ? 'maths_hub_v2' : 'reasoning_hub_v2';
+                    const merged = mergeCourseStores(getCourseData(key), parsed);
+                    localStorage.setItem(key, JSON.stringify(merged));
+                    renderAll();
+                } else {
+                    throw new Error('Unknown format');
+                }
+                toast('Progress imported & merged!', 'ok');
+            } catch {
+                toast('Invalid JSON backup file', 'warn');
+            }
+        };
+        reader.readAsText(f);
+    }
+
+    function getSyncCfg() { return readJson(SYNC_KEY, { token: '', gistId: '', lastSync: 0 }); }
+    function saveSyncConfig() {
+        const cfg = {
+            token: document.getElementById('sync-token').value.trim(),
+            gistId: document.getElementById('sync-gist-id').value.trim(),
+            lastSync: getSyncCfg().lastSync || 0
+        };
+        localStorage.setItem(SYNC_KEY, JSON.stringify(cfg));
+        renderSyncStatus();
+        toast('Sync config saved locally', 'ok');
+        return cfg;
+    }
+    function clearSyncConfig() {
+        localStorage.removeItem(SYNC_KEY);
+        document.getElementById('sync-token').value = '';
+        document.getElementById('sync-gist-id').value = '';
+        document.getElementById('sync-log').textContent = 'Status: Disconnected.';
+        renderSyncStatus();
+    }
+
+    function renderSyncStatus() {
+        const cfg = getSyncCfg();
+        const pill = document.getElementById('sync-status-pill');
+        const lbl = document.getElementById('sync-status-lbl');
+        if (cfg.token && cfg.gistId) {
+            pill.className = 'pill sync-ok';
+            lbl.textContent = cfg.lastSync ? 'Synced' : 'Ready';
+            if (cfg.lastSync) {
+                const when = new Date(cfg.lastSync).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+                document.getElementById('sync-banner-desc').textContent = `Connected to private GitHub Gist · Last synced at ${when}.`;
+            }
+        } else {
+            pill.className = 'pill sync-idle';
+            lbl.textContent = 'Sync';
+        }
+    }
+
+    async function gistPullOnly() {
+        const cfg = saveSyncConfig();
+        const log = document.getElementById('sync-log');
+        if (!cfg.token || !cfg.gistId) { log.textContent = 'Please enter both Token and Gist ID to pull.'; return; }
+        log.textContent = 'Pulling from GitHub Gist...';
+        try {
+            const res = await fetch(`https://api.github.com/gists/${cfg.gistId}`, {
+                headers: { Authorization: `Bearer ${cfg.token}`, Accept: 'application/vnd.github+json' }
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const gist = await res.json();
+            const file = gist.files && gist.files['study-hub-progress.json'];
+            if (!file) throw new Error('study-hub-progress.json not found in Gist');
+            applyBundle(JSON.parse(file.content), true);
+            cfg.lastSync = Date.now();
+            localStorage.setItem(SYNC_KEY, JSON.stringify(cfg));
+            renderSyncStatus();
+            log.textContent = `Pulled & merged successfully at ${new Date().toLocaleTimeString()}.`;
+            toast('Cloud progress pulled & merged!', 'ok');
+        } catch (err) {
+            log.textContent = `Pull failed: ${err.message}`;
+            toast('Sync pull failed', 'warn');
+        }
+    }
+
+    async function gistSyncNow() {
+        const cfg = saveSyncConfig();
+        const log = document.getElementById('sync-log');
+        if (!cfg.token) { log.textContent = 'Please enter your GitHub Personal Access Token (gist scope).'; return; }
+        log.textContent = 'Syncing with GitHub Gist...';
+        try {
+            const headers = {
+                Authorization: `Bearer ${cfg.token}`,
+                Accept: 'application/vnd.github+json',
+                'Content-Type': 'application/json'
+            };
+            // Step 1: pull & merge if gistId exists
+            if (cfg.gistId) {
+                const gr = await fetch(`https://api.github.com/gists/${cfg.gistId}`, { headers });
+                if (gr.ok) {
+                    const gist = await gr.json();
+                    const file = gist.files && gist.files['study-hub-progress.json'];
+                    if (file && file.content) applyBundle(JSON.parse(file.content), true);
+                }
+            }
+            // Step 2: push merged bundle
+            const payload = {
+                description: 'Study Hub cross-device progress backup',
+                public: false,
+                files: {
+                    'study-hub-progress.json': { content: JSON.stringify(buildBundle()) }
+                }
+            };
+            const url = cfg.gistId ? `https://api.github.com/gists/${cfg.gistId}` : 'https://api.github.com/gists';
+            const method = cfg.gistId ? 'PATCH' : 'POST';
+            const pr = await fetch(url, { method, headers, body: JSON.stringify(payload) });
+            if (!pr.ok) throw new Error(`HTTP ${pr.status}`);
+            const saved = await pr.json();
+            cfg.gistId = saved.id;
+            cfg.lastSync = Date.now();
+            document.getElementById('sync-gist-id').value = saved.id;
+            localStorage.setItem(SYNC_KEY, JSON.stringify(cfg));
+            renderSyncStatus();
+            log.textContent = `Synced! Gist ID: ${saved.id} (use this exact ID + Token on your phone).`;
+            toast('Progress synced to private Gist!', 'ok');
+        } catch (err) {
+            log.textContent = `Sync failed: ${err.message}`;
+            toast('Cloud sync failed', 'warn');
+        }
+    }
+
+    function toast(msg, kind = 'info') {
+        const wrap = document.getElementById('toast-wrap');
+        const el = document.createElement('div');
+        el.className = 'toast';
+        const ic = kind === 'ok' ? 'fa-circle-check ok' : kind === 'warn' ? 'fa-triangle-exclamation warn' : 'fa-circle-info info';
+        el.innerHTML = `<i class="fas ${ic}"></i><span>${esc(msg)}</span>`;
+        wrap.appendChild(el);
+        setTimeout(() => el.remove(), 3200);
+    }
+
+    function updateClock() {
+        document.getElementById('live-clock').textContent = new Date().toLocaleTimeString('en-GB', { hour12: false });
+    }
+
+    // Refresh automatically when returning from a course tab
+    window.addEventListener('storage', renderAll);
+    window.addEventListener('focus', renderAll);
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+    });
+
+    updateClock();
+    setInterval(updateClock, 1000);
+    renderAll();
+    </script>
 </body>
-
 </html>
