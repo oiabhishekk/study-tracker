@@ -1935,9 +1935,11 @@
                     <div class="stage-overlay" id="player-error">
                         <i class="fas fa-arrow-up-right-from-square" style="font-size:2.1rem;color:var(--primary)"></i>
                         <div style="font-weight:700;">Stream blocked inside embedded player</div>
+                        <div id="player-error-saved" style="display:none;font-size:0.86rem;font-weight:700;color:var(--success);background:var(--success-soft);padding:5px 12px;border-radius:99px;"></div>
                         <div id="player-error-msg" style="font-size:0.82rem;color:#cbd5e1;max-width:430px;line-height:1.5;">The Maths video server blocks browser JavaScript playback (missing CORS header). Open the stream directly (same as the original file) or copy the URL for VLC / MX Player.</div>
                         <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
                             <a class="btn btn-primary btn-sm" id="player-error-link" href="#" target="_blank" rel="noreferrer noopener" referrerpolicy="no-referrer"><i class="fas fa-play"></i> Open Video Directly</a>
+                            <button class="btn btn-secondary btn-sm" onclick="openTsModal(ui.currentItemId)"><i class="fas fa-clock"></i> Save Time</button>
                             <button class="btn btn-secondary btn-sm" onclick="copyCurrentStreamUrl()"><i class="fas fa-copy"></i> Copy URL</button>
                             <button class="btn btn-secondary btn-sm" onclick="toggleCurrentComplete()"><i class="fas fa-check"></i> Mark Done</button>
                             <button class="btn btn-secondary btn-sm" onclick="retryCurrentVideo()"><i class="fas fa-rotate-right"></i> Retry</button>
@@ -1967,6 +1969,7 @@
                             <button class="ctrl-btn" onclick="seekRelative(-10)" title="Back 10s (J / ←)"><i class="fas fa-rotate-left"></i> 10s</button>
                             <button class="ctrl-btn" onclick="seekRelative(10)" title="Forward 10s (L / →)">10s <i class="fas fa-rotate-right"></i></button>
                             <button class="ctrl-btn" onclick="playAdjacent(1)" id="pl-next-btn" title="Next video (N)">Next <i class="fas fa-forward-step"></i></button>
+                            <button class="ctrl-btn" onclick="openTsModal(ui.currentItemId)" title="Save watched timestamp manually"><i class="fas fa-clock"></i> Save Time</button>
                             <a class="ctrl-btn" id="pl-direct-link" href="#" target="_blank" rel="noreferrer noopener" referrerpolicy="no-referrer" title="Open raw stream directly (no referer)"><i class="fas fa-arrow-up-right-from-square"></i> Open Direct</a>
                             <button class="ctrl-btn" onclick="copyCurrentStreamUrl()" title="Copy stream URL for VLC / MX Player"><i class="fas fa-copy"></i> Copy URL</button>
                         </div>
@@ -2073,6 +2076,45 @@
                 <span style="font-size:0.78rem;color:var(--text-muted);" id="viewer-hint">If preview does not load, open it in a new tab.</span>
                 <div style="display:flex;gap:8px;">
                     <a class="btn btn-primary btn-sm" id="viewer-ext-link" href="#" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i> Open in New Tab</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SAVE WATCHED TIMESTAMP MODAL -->
+    <div class="modal-backdrop" id="ts-modal" onclick="backdropClose(event,'ts-modal')">
+        <div class="modal-box" style="max-width:430px;">
+            <div class="modal-head">
+                <h3><i class="fas fa-clock" style="color:var(--primary)"></i> Save Watched Timestamp</h3>
+                <button class="icon-btn" onclick="closeModal('ts-modal')"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body" style="display:flex;flex-direction:column;gap:14px;">
+                <div>
+                    <div id="ts-modal-title" style="font-weight:700;font-size:0.95rem;line-height:1.35;"></div>
+                    <div id="ts-modal-current" style="font-size:0.78rem;color:var(--text-muted);margin-top:3px;"></div>
+                </div>
+                <div>
+                    <label style="display:block;font-size:0.74rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:6px;">Where did you stop? (e.g. 42:15, 1:18:30, or 45)</label>
+                    <input type="text" class="search-input mono" id="ts-time-input" placeholder="mm:ss or hh:mm:ss" style="padding:10px 14px;" onkeydown="if(event.key==='Enter'){event.preventDefault();saveManualTimestamp(false);}">
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+                        <button type="button" class="speed-chip" onclick="bumpTsInput(300)">+5m</button>
+                        <button type="button" class="speed-chip" onclick="bumpTsInput(600)">+10m</button>
+                        <button type="button" class="speed-chip" onclick="bumpTsInput(900)">+15m</button>
+                        <button type="button" class="speed-chip" onclick="bumpTsInput(1800)">+30m</button>
+                        <button type="button" class="speed-chip" onclick="setTsInputSec(0)">0:00</button>
+                    </div>
+                </div>
+                <div>
+                    <label style="display:block;font-size:0.74rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:6px;">Total video length (optional, for % bar)</label>
+                    <input type="text" class="search-input mono" id="ts-dur-input" placeholder="e.g. 1:30:00" style="padding:10px 14px;">
+                </div>
+                <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;color:var(--text-muted);cursor:pointer;">
+                    <input type="checkbox" id="ts-add-daily" checked style="width:16px;height:16px;accent-color:var(--primary);">
+                    <span>Add newly watched minutes to today's study time</span>
+                </label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-primary" style="flex:1;" onclick="saveManualTimestamp(false)"><i class="fas fa-floppy-disk"></i> Save Timestamp</button>
+                    <button type="button" class="btn btn-secondary" onclick="saveManualTimestamp(true)"><i class="fas fa-check"></i> Save &amp; Done</button>
                 </div>
             </div>
         </div>
@@ -2814,6 +2856,10 @@
                         <button class="btn btn-secondary btn-sm" onclick="openItemById('${item.id}', true)" title="Start from 00:00">
                             <i class="fas fa-rotate-left"></i> Restart
                         </button>` : ''}
+                    ${item.type === 'VIDEO' ? `
+                        <button class="btn btn-secondary btn-sm" onclick="openTsModal('${item.id}')" title="Update watched timestamp">
+                            <i class="fas fa-clock"></i> Log Time
+                        </button>` : ''}
                     ${nextVid && nextVid.id !== item.id ? `
                         <button class="btn btn-ghost btn-sm" onclick="openItemById('${nextVid.id}')" title="${escHtml(nextVid.title)}">
                             Up Next <i class="fas fa-chevron-right"></i>
@@ -3075,6 +3121,7 @@
                     </div>
                 </div>
                 <div class="item-actions">
+                    ${item.type === 'VIDEO' ? `<button class="star-btn" onclick="event.stopPropagation();openTsModal('${item.id}')" title="Save watched timestamp / mark watched"><i class="far fa-clock"></i></button>` : ''}
                     ${item.type === 'VIDEO' && !item.isYT ? `<a class="star-btn" href="${escHtml(item.url)}" target="_blank" rel="noreferrer noopener" referrerpolicy="no-referrer" onclick="event.stopPropagation();recordDirectOpen('${item.id}')" title="Open stream directly (works without CORS)"><i class="fas fa-arrow-up-right-from-square"></i></a>` : ''}
                     <button class="star-btn ${bm ? 'active' : ''}" onclick="event.stopPropagation();toggleBookmark('${item.id}')" title="${bm ? 'Remove bookmark' : 'Bookmark'}">
                         <i class="${bm ? 'fas' : 'far'} fa-bookmark"></i>
@@ -3386,7 +3433,19 @@
     function showPlayerError(msg) {
         const item = ITEM_MAP.get(ui.currentItemId);
         document.getElementById('player-error-msg').textContent = msg;
-        if (item) document.getElementById('player-error-link').href = item.url;
+        if (item) {
+            document.getElementById('player-error-link').href = item.url;
+            const savedEl = document.getElementById('player-error-saved');
+            if (savedEl) {
+                const p = getProg(item.id);
+                if (p.currentTime > 5 && !p.completed) {
+                    savedEl.style.display = 'inline-block';
+                    savedEl.innerHTML = `<i class="fas fa-clock-rotate-left"></i> Last saved at ${formatTime(p.currentTime)}${p.duration > 0 ? ' / ' + formatTime(p.duration) : ''} — continue from there!`;
+                } else {
+                    savedEl.style.display = 'none';
+                }
+            }
+        }
         showStageOverlay('player-error');
     }
 
@@ -3913,6 +3972,120 @@
     /* =====================================================================
        MODALS, THEME, STYLE, SETTINGS & BACKUP
     ===================================================================== */
+    /* =====================================================================
+       MANUAL TIMESTAMP LOGGER (for external / YouTube / cross-device sync)
+    ===================================================================== */
+    let tsModalItemId = null;
+
+    function parseTimeInput(str) {
+        const s = String(str || '').trim().toLowerCase();
+        if (!s) return null;
+        // hh:mm:ss or mm:ss
+        if (/^\d+(:\d{1,2}){1,2}$/.test(s)) {
+            const parts = s.split(':').map(Number);
+            if (parts.length === 2) return parts[0] * 60 + parts[1];
+            return parts[0] * 3600 + parts[1] * 60 + parts[2];
+        }
+        // 1h 20m 15s style
+        const hm = s.match(/(?:(\d+)\s*h)?\s*(?:(\d+)\s*m)?\s*(?:(\d+)\s*s)?/);
+        if (hm && (hm[1] || hm[2] || hm[3]) && !/^\d+$/.test(s)) {
+            return (Number(hm[1] || 0) * 3600) + (Number(hm[2] || 0) * 60) + Number(hm[3] || 0);
+        }
+        // plain number -> treat as minutes
+        if (/^\d+(\.\d+)?$/.test(s)) {
+            return Math.round(parseFloat(s) * 60);
+        }
+        return null;
+    }
+
+    function openTsModal(id) {
+        const item = ITEM_MAP.get(id);
+        if (!item) return;
+        tsModalItemId = id;
+        const p = getProg(id);
+        let curSec = p.currentTime || 0;
+        // If this video is actively loaded in the inline player, prefill live time
+        if (ui.currentItemId === id && !item.isYT && Number.isFinite(player.currentTime) && player.currentTime > curSec) {
+            curSec = Math.floor(player.currentTime);
+        }
+        document.getElementById('ts-modal-title').textContent = item.title;
+        document.getElementById('ts-modal-current').textContent = curSec > 0
+            ? `Currently saved: ${formatTime(curSec)}${p.duration > 0 ? ' / ' + formatTime(p.duration) : ''}`
+            : 'No timestamp saved yet';
+        document.getElementById('ts-time-input').value = curSec > 0 ? formatTime(curSec) : '';
+        document.getElementById('ts-dur-input').value = p.duration > 0 ? formatTime(p.duration) : '';
+        document.getElementById('ts-add-daily').checked = true;
+        openModal('ts-modal');
+        setTimeout(() => document.getElementById('ts-time-input').focus(), 80);
+    }
+
+    function setTsInputSec(sec) {
+        document.getElementById('ts-time-input').value = formatTime(Math.max(0, sec));
+    }
+
+    function bumpTsInput(deltaSec) {
+        const cur = parseTimeInput(document.getElementById('ts-time-input').value) || 0;
+        setTsInputSec(cur + deltaSec);
+    }
+
+    function saveManualTimestamp(markDone = false) {
+        const id = tsModalItemId;
+        const item = ITEM_MAP.get(id);
+        if (!item) return;
+        const rawTime = document.getElementById('ts-time-input').value;
+        const parsed = rawTime.trim() === '' ? (markDone ? (getProg(id).duration || getProg(id).currentTime || 0) : null) : parseTimeInput(rawTime);
+        if (parsed === null || parsed < 0) {
+            toast('Enter a valid time like 42:15, 1:15:00, or 45', 'warn');
+            return;
+        }
+        const durRaw = document.getElementById('ts-dur-input').value;
+        const parsedDur = durRaw.trim() ? parseTimeInput(durRaw) : null;
+
+        const p = ensureProg(id);
+        const prevSec = p.currentTime || 0;
+        p.currentTime = Math.floor(parsed);
+        if (parsedDur && parsedDur > 0) p.duration = Math.floor(parsedDur);
+        if (markDone) {
+            p.completed = true;
+            p.completedAt = Date.now();
+            if (p.duration > 0) p.currentTime = p.duration;
+        } else if (p.duration > 0 && p.currentTime < p.duration * 0.9) {
+            p.completed = false;
+            p.completedAt = null;
+        }
+        p.opened = true;
+        p.lastPlayed = Date.now();
+
+        const trackedOk = typeof isTrackedItem === 'function' ? isTrackedItem(item) : true;
+        if (trackedOk) {
+            store.lastPlayedId = id;
+            const addDaily = document.getElementById('ts-add-daily').checked;
+            if (addDaily && p.currentTime > prevSec) {
+                const delta = p.currentTime - prevSec;
+                store.stats.totalWatchSeconds += delta;
+                const tk = todayKey(0);
+                store.stats.daily[tk] = (store.stats.daily[tk] || 0) + delta;
+            }
+        }
+        recordHistory(id);
+        saveStore(true);
+
+        // If inline player is currently playing this video, jump to new timestamp too!
+        if (ui.currentItemId === id && !item.isYT && !markDone) {
+            try { if (player.readyState >= 1) player.currentTime = p.currentTime; } catch {}
+            const savedEl = document.getElementById('player-error-saved');
+            if (savedEl) {
+                savedEl.style.display = 'inline-block';
+                savedEl.innerHTML = `<i class="fas fa-clock-rotate-left"></i> Last saved at ${formatTime(p.currentTime)}${p.duration > 0 ? ' / ' + formatTime(p.duration) : ''} — continue from there!`;
+            }
+        }
+
+        closeModal('ts-modal');
+        renderAll();
+        if (ui.currentItemId === id) { syncPlayerHeaderButtons(); renderPlaylist(); }
+        toast(markDone ? 'Saved & marked completed!' : `Saved timestamp at ${formatTime(p.currentTime)}`, 'ok');
+    }
+
     function openModal(id) { document.getElementById(id).classList.add('open'); }
     function closeModal(id) {
         document.getElementById(id).classList.remove('open');
