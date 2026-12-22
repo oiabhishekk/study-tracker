@@ -2365,7 +2365,11 @@
         });
     });
 
-    const STUDY_ITEMS = ALL_ITEMS.filter(i => i.type === 'VIDEO' || i.type === 'PDF');
+    const TRACKED_CATEGORIES = new Set(['Reasoning']);
+    const isTrackedCategory = cat => TRACKED_CATEGORIES.has(cat);
+    const isTrackedItem = item => isTrackedCategory(item.category);
+    const STUDY_ITEMS = ALL_ITEMS.filter(i => isTrackedItem(i) && (i.type === 'VIDEO' || i.type === 'PDF'));
+    const UNTRACKED_COUNT = ALL_ITEMS.filter(i => !isTrackedItem(i)).length;
     const TOPICS_LIST = Array.from(TOPIC_SET).sort();
 
     /* =====================================================================
@@ -2504,7 +2508,7 @@
         search: '',
         viewMode: store.prefs.viewMode || 'list',
         visibleLimit: PAGE_SIZE,
-        collapsed: new Set(),
+        collapsed: new Set(CATEGORIES.filter(c => !isTrackedCategory(c))),
         playlistUnwatchedOnly: false,
         currentItemId: null,
         viewerItemId: null
@@ -2565,10 +2569,11 @@
         } else {
             slot.innerHTML = `<div class="course-thumb-fallback"><i class="fas fa-brain"></i></div>`;
         }
-        const totalV = ALL_ITEMS.filter(i => i.type === 'VIDEO').length;
-        const totalP = ALL_ITEMS.filter(i => i.type === 'PDF').length;
+        const totalV = STUDY_ITEMS.filter(i => i.type === 'VIDEO').length;
+        const totalP = STUDY_ITEMS.filter(i => i.type === 'PDF').length;
         document.getElementById('hero-counts').innerHTML =
-            `<span><i class="fas fa-video"></i> ${totalV} Videos</span><span><i class="fas fa-file-pdf"></i> ${totalP} PDFs</span>`;
+            `<span><i class="fas fa-video"></i> ${totalV} Videos</span><span><i class="fas fa-file-pdf"></i> ${totalP} PDFs</span>` +
+            (UNTRACKED_COUNT > 0 ? `<span style="opacity:0.75;"><i class="fas fa-box-archive"></i> ${UNTRACKED_COUNT} VOD (untracked)</span>` : '');
     }
 
     function populateTopicSelect() {
@@ -2732,24 +2737,25 @@
 
     function getPrimaryResumeItem() {
         if (store.lastPlayedId && ITEM_MAP.has(store.lastPlayedId)) {
-            return ITEM_MAP.get(store.lastPlayedId);
+            const it = ITEM_MAP.get(store.lastPlayedId);
+            if (isTrackedItem(it)) return it;
         }
         for (const id of store.history) {
             const it = ITEM_MAP.get(id);
-            if (it && it.type === 'VIDEO') return it;
+            if (it && it.type === 'VIDEO' && isTrackedItem(it)) return it;
         }
         return null;
     }
 
     function getNextUnwatchedVideo(afterItem = null) {
-        if (afterItem && afterItem.type === 'VIDEO') {
-            const sameCat = ALL_ITEMS.filter(i => i.category === afterItem.category && i.type === 'VIDEO');
+        if (afterItem && afterItem.type === 'VIDEO' && isTrackedItem(afterItem)) {
+            const sameCat = STUDY_ITEMS.filter(i => i.category === afterItem.category && i.type === 'VIDEO');
             const idx = sameCat.findIndex(i => i.id === afterItem.id);
             for (let k = idx + 1; k < sameCat.length; k++) {
                 if (!getProg(sameCat[k].id).completed) return sameCat[k];
             }
         }
-        return ALL_ITEMS.find(i => i.type === 'VIDEO' && !getProg(i.id).completed) || ALL_ITEMS.find(i => i.type === 'VIDEO');
+        return STUDY_ITEMS.find(i => i.type === 'VIDEO' && !getProg(i.id).completed) || STUDY_ITEMS.find(i => i.type === 'VIDEO');
     }
 
     function renderResumeBanner() {
@@ -2830,14 +2836,15 @@
         const row = document.getElementById('category-chips');
         const allDone = STUDY_ITEMS.filter(i => getProg(i.id).completed).length;
         let html = `<button class="chip ${ui.category === 'all' ? 'active' : ''}" onclick="setCategory('all')">
-            <i class="fas fa-layer-group"></i> All <span class="cnt tabular">${allDone}/${ALL_ITEMS.length}</span>
+            <i class="fas fa-layer-group"></i> All <span class="cnt tabular">${allDone}/${STUDY_ITEMS.length}</span>
         </button>`;
 
         CATEGORIES.forEach(cat => {
             const list = ALL_ITEMS.filter(i => i.category === cat);
-            const done = list.filter(i => getProg(i.id).completed).length;
+            const tracked = isTrackedCategory(cat);
+            const done = tracked ? list.filter(i => getProg(i.id).completed).length : 0;
             html += `<button class="chip ${ui.category === cat ? 'active' : ''}" onclick="setCategory('${cat.replace(/'/g, "\\'")}')">
-                ${escHtml(cat)} <span class="cnt tabular">${done}/${list.length}</span>
+                ${escHtml(cat)} <span class="cnt tabular">${tracked ? `${done}/${list.length}` : `${list.length} · Bonus`}</span>
             </button>`;
         });
         row.innerHTML = html;
@@ -2845,10 +2852,10 @@
 
     function renderStatusChips() {
         const row = document.getElementById('status-chips');
-        const cntProg = ALL_ITEMS.filter(isInProgress).length;
-        const cntDone = ALL_ITEMS.filter(i => getProg(i.id).completed).length;
+        const cntProg = STUDY_ITEMS.filter(isInProgress).length;
+        const cntDone = STUDY_ITEMS.filter(i => getProg(i.id).completed).length;
         const cntBm = Object.keys(store.bookmarks).filter(id => store.bookmarks[id] && ITEM_MAP.has(id)).length;
-        const cntTodo = ALL_ITEMS.filter(i => (i.type === 'VIDEO' || i.type === 'PDF') && !getProg(i.id).completed).length;
+        const cntTodo = STUDY_ITEMS.filter(i => !getProg(i.id).completed).length;
 
         const defs = [
             ['all', 'All Status', 'fa-asterisk', null],
@@ -2945,21 +2952,27 @@
 
             list.innerHTML = groups.map(g => {
                 const fullCat = ALL_ITEMS.filter(i => i.category === g.cat);
-                const done = fullCat.filter(i => getProg(i.id).completed).length;
-                const pct = fullCat.length ? Math.round((done / fullCat.length) * 100) : 0;
+                const tracked = isTrackedCategory(g.cat);
+                const done = tracked ? fullCat.filter(i => getProg(i.id).completed).length : 0;
+                const pct = tracked && fullCat.length ? Math.round((done / fullCat.length) * 100) : 0;
                 const isCol = ui.collapsed.has(g.cat);
+                const rightMeta = tracked
+                    ? `<div class="cat-group-progress tabular">
+                            <span>${done}/${fullCat.length} (${pct}%)</span>
+                            <div class="mini-bar ${pct === 100 ? 'done' : ''}"><span style="width:${pct}%"></span></div>
+                        </div>`
+                    : `<div class="cat-group-progress tabular">
+                            <span class="badge badge-topic">Bonus · Not tracked (${fullCat.length})</span>
+                        </div>`;
                 return `
                     <div class="cat-group ${isCol ? 'collapsed' : ''}" data-cat="${escHtml(g.cat)}">
                         <div class="cat-group-header" onclick="toggleGroup('${g.cat.replace(/'/g, "\\'")}')">
                             <div class="cat-group-left">
-                                <i class="fas fa-folder-open" style="color:var(--primary)"></i>
+                                <i class="fas ${tracked ? 'fa-folder-open' : 'fa-box-archive'}" style="color:${tracked ? 'var(--primary)' : 'var(--text-dim)'}"></i>
                                 <div class="cat-group-title">${escHtml(g.cat)}</div>
                             </div>
                             <div class="cat-group-right">
-                                <div class="cat-group-progress tabular">
-                                    <span>${done}/${fullCat.length} (${pct}%)</span>
-                                    <div class="mini-bar ${pct === 100 ? 'done' : ''}"><span style="width:${pct}%"></span></div>
-                                </div>
+                                ${rightMeta}
                                 <i class="fas fa-chevron-down cat-group-chev"></i>
                             </div>
                         </div>
@@ -2990,22 +3003,25 @@
             const list = ALL_ITEMS.filter(i => i.category === cat);
             const v = list.filter(i => i.type === 'VIDEO').length;
             const p = list.filter(i => i.type === 'PDF').length;
-            const done = list.filter(i => getProg(i.id).completed).length;
-            const pct = list.length ? Math.round((done / list.length) * 100) : 0;
-            const icon = v > 0 ? 'fa-graduation-cap' : 'fa-image';
+            const tracked = isTrackedCategory(cat);
+            const done = tracked ? list.filter(i => getProg(i.id).completed).length : 0;
+            const pct = tracked && list.length ? Math.round((done / list.length) * 100) : 0;
+            const icon = tracked ? 'fa-graduation-cap' : 'fa-box-archive';
             return `
                 <div class="cat-card" onclick="openCategoryFromGrid('${cat.replace(/'/g, "\\'")}')">
                     <div class="cat-card-head">
-                        <div class="cat-icon"><i class="fas ${icon}"></i></div>
-                        <div class="cat-pct tabular">${pct}%</div>
+                        <div class="cat-icon" ${!tracked ? 'style="background:var(--surface-2);color:var(--text-dim);"' : ''}><i class="fas ${icon}"></i></div>
+                        <div class="cat-pct tabular" ${!tracked ? 'style="color:var(--text-dim);font-size:0.74rem;"' : ''}>${tracked ? `${pct}%` : 'Untracked'}</div>
                     </div>
                     <div>
                         <div class="cat-name">${escHtml(cat)}</div>
                         <div class="cat-counts tabular">${v ? `${v} videos` : ''}${v && p ? ' · ' : ''}${p ? `${p} PDFs` : ''}${!v && !p ? `${list.length} images` : ''}</div>
                     </div>
                     <div>
-                        <div class="mini-bar ${pct === 100 ? 'done' : ''}"><span style="width:${pct}%"></span></div>
-                        <div style="font-size:0.72rem;color:var(--text-dim);margin-top:5px;" class="tabular">${done} of ${list.length} completed</div>
+                        ${tracked
+                            ? `<div class="mini-bar ${pct === 100 ? 'done' : ''}"><span style="width:${pct}%"></span></div>
+                               <div style="font-size:0.72rem;color:var(--text-dim);margin-top:5px;" class="tabular">${done} of ${list.length} completed</div>`
+                            : `<div style="font-size:0.72rem;color:var(--text-dim);">Bonus VOD · excluded from progress tracking</div>`}
                     </div>
                 </div>
             `;
@@ -3174,6 +3190,8 @@
     }
 
     function markCompleteAuto(id) {
+        const it = ITEM_MAP.get(id);
+        if (!it || !isTrackedItem(it)) return;
         if (autoCompleteSuppressed.has(id)) return;
         const p = ensureProg(id);
         if (p.completed) return;
@@ -3282,8 +3300,10 @@
         document.getElementById('pl-time-readout').textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
         document.getElementById('note-ts-preview').textContent = formatTime(cur);
 
-        // Track actual watch time (capped per tick to ignore seeks)
-        if (!player.paused && !player.ended && lastWatchWall > 0) {
+        // Track actual watch time only for the main tracked batch (VOD excluded)
+        const _curItem = ITEM_MAP.get(ui.currentItemId);
+        const _isTracked = _curItem && isTrackedItem(_curItem);
+        if (_isTracked && !player.paused && !player.ended && lastWatchWall > 0) {
             const delta = (Date.now() - lastWatchWall) / 1000;
             if (delta > 0 && delta < 3) {
                 store.stats.totalWatchSeconds += delta;
@@ -3293,16 +3313,16 @@
         }
         lastWatchWall = Date.now();
 
-        // Throttled save every 3s
+        // Throttled save every 3s (still saves VOD resume timestamp!)
         const now = Date.now();
         if (now - lastSaveTick > 3000) {
             lastSaveTick = now;
             saveCurrentPlayback(false);
         }
 
-        // Auto-complete check
+        // Auto-complete check (tracked batch only)
         const pctThresh = store.prefs.autoCompletePct;
-        if (pctThresh > 0 && dur > 30 && ui.currentItemId) {
+        if (_isTracked && pctThresh > 0 && dur > 30 && ui.currentItemId) {
             if ((cur / dur) * 100 >= pctThresh) {
                 markCompleteAuto(ui.currentItemId);
             }
@@ -3423,7 +3443,7 @@
         hideStageOverlay('player-loading');
 
         ui.currentItemId = item.id;
-        store.lastPlayedId = item.id;
+        if (isTrackedItem(item)) store.lastPlayedId = item.id;
         recordHistory(item.id);
         const p = ensureProg(item.id);
         p.lastPlayed = Date.now();

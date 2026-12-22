@@ -610,7 +610,7 @@
                         <div class="kpi-lbl">Today</div>
                     </div>
                     <div class="kpi">
-                        <div class="kpi-val green" id="kpi-completed">0 / 1506</div>
+                        <div class="kpi-val green" id="kpi-completed">0 / 1183</div>
                         <div class="kpi-lbl">Items Done</div>
                     </div>
                     <div class="kpi">
@@ -810,11 +810,11 @@
             css: 'reasoning',
             icon: 'fa-brain',
             title: 'Reasoning Spl 45',
-            subtitle: 'By Captain America',
+            subtitle: 'By Captain America · Main batch (VOD excluded)',
             href: './maths/Reasoning.html',
-            fallbackTotal: 635,
-            fallbackVideos: 324,
-            fallbackPdfs: 311
+            fallbackTotal: 312,
+            fallbackVideos: 129,
+            fallbackPdfs: 183
         },
         {
             key: 'maths_hub_v2',
@@ -1225,9 +1225,8 @@
             out.lastPlayedId = local.lastPlayedId;
             out.meta = local.meta || remote.meta;
         }
-        // Recalculate meta completed counts accurately
+        // Preserve tracked-batch doneTotal (recomputed accurately on course load)
         if (out.meta) {
-            out.meta.doneTotal = Object.values(out.progress).filter(p => p && p.completed).length;
             out.meta.updatedAt = Date.now();
         }
         return out;
