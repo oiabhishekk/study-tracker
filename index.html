@@ -10,71 +10,94 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
     <style>
         :root {
-            --bg: #0b1020;
-            --bg-elev: #121a2e;
-            --surface: #151f36;
-            --surface-2: #1c2845;
-            --surface-glass: rgba(11, 16, 32, 0.8);
-            --text: #f1f5f9;
-            --text-muted: #94a3b8;
-            --text-dim: #64748b;
-            --border: rgba(148, 163, 184, 0.14);
-            --border-strong: rgba(148, 163, 184, 0.28);
-            --primary: #6366f1;
-            --primary-2: #a855f7;
-            --maths-1: #2563eb;
-            --maths-2: #06b6d4;
-            --primary-soft: rgba(99, 102, 241, 0.15);
-            --primary-glow: rgba(99, 102, 241, 0.32);
+            --bg: #181a1f;
+            --bg-elev: #1f2228;
+            --surface: #23272f;
+            --surface-2: #2c313b;
+            --surface-glass: rgba(24, 26, 31, 0.88);
+            --text: #d8dee9;
+            --text-muted: #9aa4b2;
+            --text-dim: #768092;
+            --border: rgba(216, 222, 233, 0.10);
+            --border-strong: rgba(216, 222, 233, 0.19);
+            --primary: #6f9d8c;
+            --primary-2: #8ab4a5;
+            --maths-1: #6e8fb5;
+            --maths-2: #86a8c9;
+            --primary-soft: rgba(111, 157, 140, 0.15);
+            --primary-glow: rgba(111, 157, 140, 0.16);
             --gradient: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
             --gradient-maths: linear-gradient(135deg, var(--maths-1) 0%, var(--maths-2) 100%);
-            --success: #10b981;
-            --success-soft: rgba(16, 185, 129, 0.14);
-            --warn: #f59e0b;
-            --warn-soft: rgba(245, 158, 11, 0.14);
-            --danger: #ef4444;
-            --danger-soft: rgba(239, 68, 68, 0.14);
+            --success: #7ab88f;
+            --success-soft: rgba(122, 184, 143, 0.15);
+            --warn: #c9a26b;
+            --warn-soft: rgba(201, 162, 107, 0.15);
+            --danger: #c97c7c;
+            --danger-soft: rgba(201, 124, 124, 0.15);
             --radius-xl: 22px;
             --radius-lg: 16px;
             --radius-md: 12px;
-            --shadow: 0 12px 36px -12px rgba(0, 0, 0, 0.45);
+            --shadow: 0 10px 28px -14px rgba(0, 0, 0, 0.42);
             --font-main: 'Outfit', system-ui, -apple-system, sans-serif;
             --font-mono: 'JetBrains Mono', ui-monospace, monospace;
         }
         body.theme-midnight {
-            --bg: #020617;
-            --bg-elev: #070d1e;
-            --surface: #0b1224;
-            --surface-2: #121c36;
-            --surface-glass: rgba(2, 6, 23, 0.86);
+            --bg: #121316;
+            --bg-elev: #17191d;
+            --surface: #1c1e23;
+            --surface-2: #252830;
+            --surface-glass: rgba(18, 19, 22, 0.9);
+            --text: #cfd4dc;
+            --text-muted: #8c95a3;
+            --text-dim: #6c7482;
+            --primary: #928bb8;
+            --primary-2: #a8a0c9;
+            --primary-soft: rgba(146, 139, 184, 0.15);
+            --primary-glow: rgba(146, 139, 184, 0.16);
         }
         body.theme-light {
-            --bg: #f3f5fa;
-            --bg-elev: #ffffff;
-            --surface: #ffffff;
-            --surface-2: #eef2f9;
-            --surface-glass: rgba(243, 245, 250, 0.88);
-            --text: #0f172a;
-            --text-muted: #475569;
-            --text-dim: #64748b;
-            --border: rgba(15, 23, 42, 0.09);
-            --border-strong: rgba(15, 23, 42, 0.18);
-            --shadow: 0 12px 30px -14px rgba(15, 23, 42, 0.15);
+            --bg: #eceae4;
+            --bg-elev: #f3f1ec;
+            --surface: #f7f5f0;
+            --surface-2: #e4e1d9;
+            --surface-glass: rgba(236, 234, 228, 0.9);
+            --text: #2e3136;
+            --text-muted: #5d636d;
+            --text-dim: #757b86;
+            --border: rgba(46, 49, 54, 0.10);
+            --border-strong: rgba(46, 49, 54, 0.19);
+            --primary: #4d7a6b;
+            --primary-2: #5f9180;
+            --maths-1: #4f6f91;
+            --maths-2: #6688ab;
+            --primary-soft: rgba(77, 122, 107, 0.12);
+            --primary-glow: rgba(77, 122, 107, 0.14);
+            --success: #4a8a63;
+            --warn: #a37a3e;
+            --danger: #a85c5c;
+            --shadow: 0 10px 24px -14px rgba(40, 38, 32, 0.14);
         }
         body.theme-sepia {
-            --bg: #f5ede0;
-            --bg-elev: #fcf7ee;
-            --surface: #fffaf1;
-            --surface-2: #efe3cf;
-            --surface-glass: rgba(245, 237, 224, 0.9);
-            --text: #2c2117;
-            --text-muted: #6e5842;
-            --text-dim: #8c755d;
-            --border: rgba(74, 52, 32, 0.12);
-            --border-strong: rgba(74, 52, 32, 0.24);
-            --primary: #b45309;
-            --primary-2: #d97706;
-            --shadow: 0 10px 28px -14px rgba(60, 40, 20, 0.18);
+            --bg: #efe6d5;
+            --bg-elev: #f5eedf;
+            --surface: #f8f2e6;
+            --surface-2: #e6dac4;
+            --surface-glass: rgba(239, 230, 213, 0.92);
+            --text: #3a3026;
+            --text-muted: #6e5f4f;
+            --text-dim: #8a7b6a;
+            --border: rgba(58, 48, 38, 0.12);
+            --border-strong: rgba(58, 48, 38, 0.22);
+            --primary: #9a6b3e;
+            --primary-2: #b38252;
+            --maths-1: #6b7d8a;
+            --maths-2: #8296a3;
+            --primary-soft: rgba(154, 107, 62, 0.13);
+            --primary-glow: rgba(154, 107, 62, 0.14);
+            --success: #5d845f;
+            --warn: #a67a3f;
+            --danger: #a35e54;
+            --shadow: 0 10px 24px -14px rgba(58, 44, 28, 0.14);
         }
 
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -119,15 +142,15 @@
             width: 36px;
             height: 36px;
             border-radius: 11px;
-            background: linear-gradient(135deg, #6366f1, #06b6d4);
+            background: linear-gradient(135deg, var(--primary), var(--maths-1));
             display: grid;
             place-items: center;
-            color: #fff;
+            color: #f4f6f8;
             font-size: 1rem;
-            box-shadow: 0 4px 14px var(--primary-glow);
+            box-shadow: 0 4px 12px var(--primary-glow);
         }
         .brand span {
-            background: linear-gradient(135deg, #818cf8, #22d3ee);
+            background: linear-gradient(135deg, var(--primary-2), var(--maths-2));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
@@ -209,8 +232,8 @@
             position: absolute;
             inset: 0;
             background:
-                radial-gradient(600px circle at 5% -20%, rgba(99, 102, 241, 0.22), transparent 45%),
-                radial-gradient(500px circle at 95% 110%, rgba(6, 182, 212, 0.16), transparent 50%);
+                radial-gradient(600px circle at 5% -20%, rgba(111, 157, 140, 0.10), transparent 45%),
+                radial-gradient(500px circle at 95% 110%, rgba(110, 143, 181, 0.08), transparent 50%);
             pointer-events: none;
         }
         .hero > * { position: relative; z-index: 1; }
@@ -232,9 +255,9 @@
         }
         .kpi-val { font-size: 1.2rem; font-weight: 800; line-height: 1.15; }
         .kpi-lbl { font-size: 0.72rem; color: var(--text-muted); }
-        .kpi-val.fire { color: #f97316; }
+        .kpi-val.fire { color: #c99068; }
         .kpi-val.green { color: var(--success); }
-        .kpi-val.blue { color: #38bdf8; }
+        .kpi-val.blue { color: var(--maths-2); }
 
         .ring-card {
             background: var(--bg-elev);
@@ -320,8 +343,8 @@
         .cc-title { font-size: 1.15rem; font-weight: 800; line-height: 1.2; }
         .cc-sub { font-size: 0.8rem; color: var(--text-muted); }
         .cc-pct { font-size: 1.35rem; font-weight: 800; }
-        .reasoning .cc-pct { color: #818cf8; }
-        .maths .cc-pct { color: #38bdf8; }
+        .reasoning .cc-pct { color: var(--primary-2); }
+        .maths .cc-pct { color: var(--maths-2); }
 
         .bar { height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
         .bar > span { display: block; height: 100%; border-radius: 99px; transition: width 0.5s ease; }
@@ -402,8 +425,8 @@
             gap: 2px;
             min-height: 4px;
         }
-        .seg-r { background: linear-gradient(180deg, #818cf8, #6366f1); border-radius: 5px 5px 2px 2px; transition: height 0.4s ease; }
-        .seg-m { background: linear-gradient(180deg, #22d3ee, #2563eb); border-radius: 2px 2px 5px 5px; transition: height 0.4s ease; }
+        .seg-r { background: linear-gradient(180deg, var(--primary-2), var(--primary)); border-radius: 5px 5px 2px 2px; transition: height 0.4s ease; }
+        .seg-m { background: linear-gradient(180deg, var(--maths-2), var(--maths-1)); border-radius: 2px 2px 5px 5px; transition: height 0.4s ease; }
         .chart-day { font-size: 0.72rem; font-weight: 600; color: var(--text-muted); margin-top: 6px; text-align: center; }
         .chart-day.today { color: var(--primary); font-weight: 800; }
         .legend { display: flex; gap: 16px; font-size: 0.74rem; color: var(--text-muted); margin-top: 10px; }
@@ -425,10 +448,10 @@
             border: 1px solid var(--border);
             position: relative;
         }
-        .hm-cell.l1 { background: rgba(99, 102, 241, 0.25); }
-        .hm-cell.l2 { background: rgba(99, 102, 241, 0.5); }
-        .hm-cell.l3 { background: rgba(16, 185, 129, 0.65); }
-        .hm-cell.l4 { background: #10b981; }
+        .hm-cell.l1 { background: rgba(111, 157, 140, 0.24); }
+        .hm-cell.l2 { background: rgba(111, 157, 140, 0.44); }
+        .hm-cell.l3 { background: rgba(122, 184, 143, 0.65); }
+        .hm-cell.l4 { background: var(--success); }
         .hm-cell.today { outline: 2px solid var(--text); outline-offset: 1px; }
 
         /* Daily Planner */
@@ -545,7 +568,7 @@
         }
         .toast {
             pointer-events: auto;
-            background: #0f172a; color: #f8fafc;
+            background: #1f2228; color: #d8dee9;
             border: 1px solid rgba(148,163,184,0.28);
             padding: 10px 16px; border-radius: 12px;
             font-size: 0.84rem; font-weight: 500;
@@ -571,8 +594,8 @@
     <svg width="0" height="0" style="position:absolute">
         <defs>
             <linearGradient id="goalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#6366f1"/>
-                <stop offset="100%" stop-color="#06b6d4"/>
+                <stop offset="0%" stop-color="var(--primary)"/>
+                <stop offset="100%" stop-color="var(--maths-2)"/>
             </linearGradient>
         </defs>
     </svg>
@@ -655,13 +678,13 @@
         <section class="bottom-grid">
             <div class="panel">
                 <div class="panel-head">
-                    <div class="panel-title"><i class="fas fa-fire-flame-curved" style="color:#f97316"></i> Last 7 Days Watch Time</div>
+                    <div class="panel-title"><i class="fas fa-fire-flame-curved" style="color:#c99068"></i> Last 7 Days Watch Time</div>
                     <span class="mono" style="font-size:0.78rem;color:var(--text-muted);" id="week-total-lbl">0m this week</span>
                 </div>
                 <div class="chart-wrap" id="weekly-chart"></div>
                 <div class="legend">
-                    <span><i style="background:#6366f1"></i> Reasoning</span>
-                    <span><i style="background:#06b6d4"></i> Maths</span>
+                    <span><i style="background:var(--primary)"></i> Reasoning</span>
+                    <span><i style="background:var(--maths-1)"></i> Maths</span>
                     <span style="margin-left:auto;">Last 28 days activity below</span>
                 </div>
                 <div class="heatmap" id="heatmap"></div>
@@ -713,10 +736,10 @@
             </div>
             <div class="modal-body">
                 <div class="theme-grid">
-                    <button class="choice-card" data-theme="dark" onclick="setTheme('dark')"><i class="fas fa-moon" style="color:#818cf8"></i> Dark</button>
-                    <button class="choice-card" data-theme="midnight" onclick="setTheme('midnight')"><i class="fas fa-meteor" style="color:#c084fc"></i> Midnight</button>
-                    <button class="choice-card" data-theme="light" onclick="setTheme('light')"><i class="fas fa-sun" style="color:#f59e0b"></i> Light</button>
-                    <button class="choice-card" data-theme="sepia" onclick="setTheme('sepia')"><i class="fas fa-book-open" style="color:#b45309"></i> Warm Focus</button>
+                    <button class="choice-card" data-theme="dark" onclick="setTheme('dark')"><i class="fas fa-moon" style="color:#8ab4a5"></i> Soft Dark</button>
+                    <button class="choice-card" data-theme="midnight" onclick="setTheme('midnight')"><i class="fas fa-meteor" style="color:#a8a0c9"></i> Warm Charcoal</button>
+                    <button class="choice-card" data-theme="light" onclick="setTheme('light')"><i class="fas fa-sun" style="color:#b89558"></i> Soft Paper</button>
+                    <button class="choice-card" data-theme="sepia" onclick="setTheme('sepia')"><i class="fas fa-book-open" style="color:#9a6b3e"></i> Kindle Warm</button>
                 </div>
             </div>
         </div>
