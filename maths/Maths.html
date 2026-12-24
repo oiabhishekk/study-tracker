@@ -1222,11 +1222,12 @@
             align-items: center;
             justify-content: center;
             gap: 12px;
-            background: rgba(2, 6, 23, 0.8);
-            color: #fff;
+            background: rgba(18, 20, 24, 0.92);
+            color: #d8dee9;
             text-align: center;
-            padding: 20px;
+            padding: 18px;
             z-index: 5;
+            overflow-y: auto;
         }
         .stage-overlay.show { display: flex; }
 
@@ -1938,8 +1939,8 @@
                         <div style="font-weight:700;">Stream blocked inside embedded player</div>
                         <div id="player-error-saved" style="display:none;font-size:0.86rem;font-weight:700;color:var(--success);background:var(--success-soft);padding:5px 12px;border-radius:99px;"></div>
                         <div id="player-error-msg" style="font-size:0.82rem;color:#cbd5e1;max-width:430px;line-height:1.5;">The Maths video server blocks browser JavaScript playback (missing CORS header). Open the stream directly (same as the original file) or copy the URL for VLC / MX Player.</div>
-                        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
-                            <a class="btn btn-primary btn-sm" id="player-error-link" href="#" target="_blank" rel="noreferrer noopener" referrerpolicy="no-referrer"><i class="fas fa-play"></i> Open Video Directly</a>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:520px;width:100%;">
+                            <a class="btn btn-primary btn-sm" id="player-error-link" href="#" target="_blank" rel="noreferrer noopener" referrerpolicy="no-referrer"><i class="fas fa-play"></i> Open Directly</a>
                             <button class="btn btn-secondary btn-sm" onclick="openTsModal(ui.currentItemId)"><i class="fas fa-clock"></i> Save Time</button>
                             <button class="btn btn-secondary btn-sm" onclick="copyCurrentStreamUrl()"><i class="fas fa-copy"></i> Copy URL</button>
                             <button class="btn btn-secondary btn-sm" onclick="toggleCurrentComplete()"><i class="fas fa-check"></i> Mark Done</button>
