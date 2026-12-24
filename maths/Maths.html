@@ -433,6 +433,7 @@
             flex-wrap: wrap;
             gap: 10px;
         }
+        .btn, .ctrl-btn, .star-btn { text-decoration: none; }
         .btn {
             display: inline-flex;
             align-items: center;
@@ -2173,6 +2174,14 @@
 
                 <div class="setting-row">
                     <div>
+                        <div class="setting-title">Open Maths videos in new tab</div>
+                        <div class="setting-desc">Skip embedded player on click (like the original HTML)</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="pref-direct-open" onchange="savePrefToggle('openDirectTab',this.checked)"><span class="switch-track"></span></label>
+                </div>
+
+                <div class="setting-row">
+                    <div>
                         <div class="setting-title">Auto-resume from last timestamp</div>
                         <div class="setting-desc">Jump back to where you stopped when opening a video</div>
                     </div>
@@ -3290,6 +3299,18 @@
         const item = ITEM_MAP.get(id);
         if (!item || !item.url) { toast('Invalid link for this item', 'warn'); return; }
         if (item.type === 'VIDEO') {
+            if (store.prefs.openDirectTab && !item.isYT) {
+                recordDirectOpen(item.id);
+                const a = document.createElement('a');
+                a.href = item.url;
+                a.target = '_blank';
+                a.rel = 'noreferrer noopener';
+                a.referrerPolicy = 'no-referrer';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                return;
+            }
             openPlayer(item, forceRestart);
         } else {
             openViewer(item);
@@ -3423,8 +3444,9 @@
     player.addEventListener('error', () => {
         const item = ITEM_MAP.get(ui.currentItemId);
         if (!item || item.isYT || !player.getAttribute('src')) return;
+        if (document.getElementById('player-error').classList.contains('show')) return;
         hideStageOverlay('player-loading');
-        showPlayerError('The video stream failed to load or is temporarily unavailable.');
+        showPlayerError('This server does not allow embedded playback on this browser (missing CORS header). Click "Open Video Directly" (same as the original HTML) or copy the URL into VLC / MX Player.');
     });
 
     function showStageOverlay(id) { document.getElementById(id).classList.add('show'); }
@@ -4130,6 +4152,7 @@
                 <div style="font-size:0.7rem;color:var(--text-muted);">Notes</div>
             </div>
         `;
+        document.getElementById('pref-direct-open').checked = !!store.prefs.openDirectTab;
         document.getElementById('pref-resume').checked = !!store.prefs.autoResume;
         document.getElementById('pref-autoplay').checked = !!store.prefs.autoplayNext;
         document.getElementById('pref-threshold').value = String(store.prefs.autoCompletePct ?? 90);
